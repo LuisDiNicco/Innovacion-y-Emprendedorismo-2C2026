@@ -79,6 +79,10 @@
 .dev-cap b{font-family:var(--f-display);font-weight:400;font-size:19px;line-height:1;color:var(--ink)}
 .dev-in{position:relative;flex:none;width:calc(var(--w) * var(--k));height:calc(var(--h) * var(--k))}
 .dev-in>.monitor,.dev-in>.phone-d{position:absolute;left:0;top:0;width:var(--w);height:var(--h);transform:scale(var(--k));transform-origin:top left}
+/* nítido: con zoom el navegador vuelve a dibujar el texto al tamaño final; con transform agranda o achica una imagen.
+   La clase la pone index.html solo si el navegador aplica el zoom también dentro del marco. */
+.scene.crisp .dev-in>.monitor,.scene.crisp .dev-in>.phone-d{transform:none;zoom:var(--k)}
+.scene.crisp .mon-screen iframe{transform:none;zoom:var(--pcz)}
 .dev-in::after{content:"";position:absolute;left:8%;right:8%;bottom:-8px;height:22px;border-radius:50%;background:radial-gradient(ellipse,#0D2B1B55 0,#0D2B1B00 70%);filter:blur(6px);z-index:-1}
 
 /* Pantalla ancha: PC (con los controles arriba) · celu a todo el alto · texto al costado del celu.
@@ -111,9 +115,8 @@
 .demo:has(.scene.stack){height:auto;min-height:calc(100svh - var(--site-header-height));overflow:visible}
 
 /* ---------- la PC ---------- */
-.monitor{filter:drop-shadow(0 28px 36px #0D2B1B40)}
 .mon-bezel{position:absolute;z-index:2;left:0;top:0;width:1000px;height:620px;padding:14px 14px 30px;border-radius:26px;
-  background:linear-gradient(160deg,#2d362f,#141915);box-shadow:inset 0 0 0 2px #3b463d,inset 0 2px 0 #4a574c}
+  background:linear-gradient(160deg,#2d362f,#141915);box-shadow:inset 0 0 0 2px #3b463d,inset 0 2px 0 #4a574c,0 28px 50px -10px #0D2B1B40}
 .mon-bezel::after{content:"";position:absolute;left:50%;bottom:9px;width:44px;height:6px;margin-left:-22px;border-radius:6px;background:#0c100d;box-shadow:inset 0 0 0 1px #3b463d}
 .mon-cam{position:absolute;left:50%;top:5px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:#050806;box-shadow:0 0 0 1.5px #2a332b}
 .mon-screen{position:relative;width:972px;height:576px;border-radius:8px;overflow:hidden;background:#0A0D0B}

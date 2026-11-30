@@ -46,10 +46,9 @@ const P = {
   pares: 'M3.5 5.5c3-1.2 5.8-1 8.5 1 2.7-2 5.5-2.2 8.5-1v13c-3-1.2-5.8-1-8.5 1-2.7-2-5.5-2.2-8.5-1ZM12 6.5v13',
 };
 const LOGO = (cls = '') => `<svg class="logo3 ${cls}" viewBox="0 0 64 64" aria-hidden="true">
-  <g class="lf l1"><path d="M32 52C21 44 19 28 28 14c9 12 11 27 4 38Z" fill="#7FBF5E" transform="rotate(-42 32 52)"/></g>
-  <g class="lf l3"><path d="M32 52C21 44 19 28 28 14c9 12 11 27 4 38Z" fill="#005A29" transform="rotate(42 32 52) scale(-1 1) translate(-64 0)"/></g>
-  <g class="lf l2"><path d="M32 52C22 42 22 22 32 6c10 16 10 36 0 46Z" fill="#00873E"/></g>
-  <path class="vein" d="M32 50V18" stroke="#F3F1E6" stroke-width="1.6" stroke-linecap="round" opacity=".55"/>
+  <g class="lf l1"><path d="M0-1C.55-1 .62-.3 .42.35 .27.8 .1 1 0 1-.15 1-.45.75-.5.2-.55-.5-.45-1 0-1Z" fill="#78C092" transform="translate(15.5 32) rotate(-28) scale(14.5 15.2)"/></g>
+  <g class="lf l2"><path d="M0-1C.55-1 .62-.3 .42.35 .27.8 .1 1 0 1-.15 1-.45.75-.5.2-.55-.5-.45-1 0-1Z" fill="#55A774" transform="translate(37.9 15.5) rotate(24) scale(12 13.5)"/></g>
+  <g class="lf l3"><path d="M0-1C.55-1 .62-.3 .42.35 .27.8 .1 1 0 1-.15 1-.45.75-.5.2-.55-.5-.45-1 0-1Z" fill="#88D39C" transform="translate(43.5 44) rotate(39) scale(19 20)"/></g>
 </svg>`;
 const ic = (k, cls = 'ic') => `<svg class="${cls}" viewBox="0 0 24 24"><path d="${P[k]}"/></svg>`;
 
@@ -234,7 +233,13 @@ const DEFAULT = { uni: 'unlam', earned: 340, agDay: null, onboarded: false, name
                     { id: 'p1', uid: 'u1', from: 'student', by: 'Mica B. · Humanidades', title: 'Torneo de ajedrez en el hall', type: 'pares', day: 21, time: '16:00', place: 'Hall del Edificio de Ingeniería', text: 'Partidas rápidas de 10 minutos, abiertas a todas las carreras. Se arman parejas al llegar.', status: 'pending' },
                     { id: 'p2', from: 'shop', by: 'Café de la Puerta 1', title: 'Desayuno saludable antes del parcial', type: 'desc', day: 20, time: '08:30', place: 'Frente a la Puerta 1', text: 'Un desayuno corto y sin pantallas antes de rendir. Cada estudiante trae su taza.', sponsorTxt: 'Pone el café y las frutas.', status: 'pending' },
                     { id: 'p3', uid: 'u2', from: 'student', by: 'Tomás R. · Informática', title: 'Caminata de laboratorio a laboratorio', type: 'cam', day: 19, time: '17:30', place: 'Salida Puerta 2', text: 'Quince minutos caminando entre clases de la tarde. Ideal para despejarse.', status: 'pending' },
-                  ], adminName: 'Caro Benítez', adminOrg: 'Bienestar Estudiantil UNLaM', created: [] };
+                  ], adminName: 'Caro Benítez', adminOrg: 'Bienestar Estudiantil UNLaM', created: [], newShops: [],
+                  notes: [
+                    { id: 'n0', to: 'student', icon: 'huerta', title: 'Mañana 13:00 · Huerta del Dto. Ingeniería', text: 'Quedan 4 lugares y va Sofi, de Nutrición. Son 15 minutos.', target: ['detail', 'huerta'], ago: 'hoy', read: false },
+                    { id: 'n1', to: 'admin', icon: 'pares', title: 'Nueva propuesta de estudiante', text: 'Mica B. · Torneo de ajedrez en el hall', target: ['a_acts', null, 'pend'], ago: 'hace 20 min', read: true },
+                    { id: 'n2', to: 'admin', icon: 'shop', title: 'Nueva propuesta de comercio', text: 'Café de la Puerta 1 · Desayuno saludable antes del parcial', target: ['a_acts', null, 'pend'], ago: 'hace 1 h', read: true },
+                    { id: 'n3', to: 'admin', icon: 'shop', title: 'Comercio sugerido', text: 'Kiosco Don Pepe · lo sugirió Pilar V.', target: ['a_shops'], ago: 'ayer', read: true },
+                  ] };
 /* la demo corre en dos pantallas (celu = estudiante, PC = admin / comercio): el rol llega por ?role= */
 const EMBED_ROLE = new URLSearchParams(location.search).get('role');
 let S = load();
@@ -346,7 +351,7 @@ const U = () => UNIS[S.uni] || UNIS.unlam;
 const T = html => U().rep.reduce((h, [a, b]) => h.split(a).join(b), html);
 function applyUni() {
   $('#screen').dataset.uni = S.uni || 'unlam';
-  const push = $('#push'); if (push) { push.dataset.base ??= push.innerHTML; push.innerHTML = T(push.dataset.base); }
+  renderPush();
   document.querySelectorAll('[data-setuni]').forEach(b => b.classList.toggle('on', b.dataset.setuni === (S.uni || 'unlam')));
 }
 
@@ -413,7 +418,7 @@ function tag(c, i) {
   const t = TYPES[c.type];
   const fits = !c.long && S.interests.includes(c.type);
   const st = isDone(c.id) ? ' done' : isJoined(c.id) ? ' joined' : '';
-  const badge = isDone(c.id) ? '<span class="state done">Sellado</span>' : isJoined(c.id) ? '<span class="state">Anotado</span>' : '';
+  const badge = isDone(c.id) ? '<span class="state done">Sellado</span>' : isJoined(c.id) ? '<span class="state">Anotado</span>' : goingOf(c) >= c.cap ? '<span class="state full">Completo</span>' : c.isNew ? '<span class="state new">Nueva</span>' : '';
   const ronda = '';
   return `<button class="tag${st}" style="--c:${t.c}" data-go="detail" data-p="${c.id}" ${r(i)}>
     <div class="spine">${ic(c.type)}</div>
@@ -421,7 +426,7 @@ function tag(c, i) {
       <div class="t-top"><span class="t-type">${t.label}${c.long ? ' · jornada' : ''}</span><span class="t-dur">${durTxt(c.mins)}</span></div>
       <h4>${c.title}</h4>
       <div class="t-when">${c.dow} ${c.time} · ${c.place.split(' · ')[0].split(',')[0]}</div>
-      <div class="t-foot">${ronda || (fits ? '<span class="t-fit">Te puede gustar</span>' : c.long ? `<span class="t-fit">${c.going} van</span>` : '<span></span>')}<span class="t-right">${badge}<span class="pts">+${c.pts}</span></span></div>
+      <div class="t-foot">${ronda || (fits ? '<span class="t-fit">Te puede gustar</span>' : c.long ? `<span class="t-fit">${goingOf(c)} van</span>` : '<span></span>')}<span class="t-right">${badge}<span class="pts">+${c.pts}</span></span></div>
       ${c.sponsor && sponsorLive(c) ? `<div class="spons mono">con el apoyo de ${c.sponsor}</div>` : ''}
     </div>
   </button>`;
@@ -433,7 +438,7 @@ function jcard(c, i) {
   return `<button class="jcard" style="--c:${t.c}" data-go="detail" data-p="${c.id}" ${r(i)}>
     <div class="j-top"><span class="j-ic">${ic(c.type)}</span><span class="j-dur">${durTxt(c.mins)}</span><div class="ht halftone"></div></div>
     <div class="j-body"><span class="mono">${c.dow} · ${c.time}</span><b>${c.title}</b>
-      <span class="j-foot"><span class="faces sm">${faces(3)}</span>${c.going} van</span></div>
+      <span class="j-foot"><span class="faces sm">${faces(Math.min(3, goingOf(c)))}</span>${goingOf(c)} van</span></div>
   </button>`;
 }
 
@@ -512,31 +517,33 @@ const VIEWS = {
   },
 
   home() {
-    const f = CH.find(c => c.featured);
+    const f = CH.find(c => c.featured) || CH[0];   /* si el administrador borra la destacada, se muestra otra */
     const done = Math.min(5, 2 + S.done.length);
     const im = impact();
-    const upcoming = CH.filter(c => !c.featured && !c.long).sort((x, y) => x.day - y.day).slice(0, 3);
+    const upcoming = CH.filter(c => c !== f && !c.long && c.day >= TODAY).sort((x, y) => !!y.isNew - !!x.isNew || x.day - y.day).slice(0, 3);
     const jornadas = CH.filter(c => c.long);
-    const ally = PERKS[0];
+    /* comercios aliados activos: uno principal y hasta tres más (primero los recién sumados y los que ya podés canjear) */
+    const [ally, ...rest] = PERKS.filter(shopLive);
+    const allies = rest.sort((x, y) => !!y.isNew - !!x.isNew || (x.lvl || 0) - (y.lvl || 0)).slice(0, 3);
     const pins = CH.filter(c => PINS[c.id]).map(c => `<button class="pin${c.featured ? ' hot' : ''}" style="--c:${TYPES[c.type].c};left:${PINS[c.id][0]}%;top:${PINS[c.id][1]}%" data-go="detail" data-p="${c.id}" title="${c.title}">${ic(c.type)}</button>`).join('');
     return `
       <div class="top" ${r(0)}><span class="mono" style="color:var(--ink-3)">${todayLbl()}</span>
-        <span class="top-r"><button class="bell" data-bell aria-label="Avisos">${ic('bell')}<i></i></button>${isAdmin() ? `<button class="adm-pill mono" data-tab="impact">${ic('build')}Admin</button>` : S.role === 'shop' ? `<button class="adm-pill mono" data-tab="impact">${ic('shop')}Comercio</button>` : ''}<button class="avatar" data-go="passport">${S.name.slice(0, 2)}</button></span></div>
+        <span class="top-r"><button class="bell" data-bell aria-label="Avisos">${ic('bell')}${unread('student') ? '<i></i>' : ''}</button>${isAdmin() ? `<button class="adm-pill mono" data-tab="impact">${ic('build')}Admin</button>` : S.role === 'shop' ? `<button class="adm-pill mono" data-tab="impact">${ic('shop')}Comercio</button>` : ''}<button class="avatar" data-go="passport">${S.name.slice(0, 2)}</button></span></div>
       <div class="greet pad" ${r(1)}>
         <h1 class="h-display">¡Hola, ${S.name}!</h1>
         <p>Mirá qué pasa esta semana en tu facu.</p>
       </div>
 
-      <div class="ticket-wrap" ${r(2)}>
+      ${f ? `<div class="ticket-wrap" ${r(2)}>
         <button class="ticket" style="--c:var(--unlam)" data-go="detail" data-p="${f.id}">
           <div class="ht halftone"></div>
           <div class="row1"><span class="mono">Desafío de la semana</span><span class="badge mono">+${f.pts} pts</span></div>
           <h3>${f.title}</h3>
           <div class="t-facts"><span>${ic('clock')}${durTxt(f.mins)}</span><span>${ic('bell')}${f.dow} · ${f.time} hs</span><span>${ic('pin')}${f.place.split(',')[0]}</span></div>
           <div class="perf"></div>
-          <div class="meta"><span class="faces">${faces(4)}</span><span class="t-go">Ver desafío ${ic('arrow')}</span></div>
+          <div class="meta"><span class="faces">${faces(Math.min(4, goingOf(f)))}</span><span class="t-go">Ver desafío ${ic('arrow')}</span></div>
         </button>
-      </div>
+      </div>` : ''}
 
       ${(() => { const n = CH.find(c => isJoined(c.id) && !isDone(c.id) && !c.featured); if (!n) return '';
         const today = n.dow === 'Hoy';
@@ -577,13 +584,21 @@ const VIEWS = {
         </div>
       </div>
 
-      <div class="sec pad" ${r(5)}>
-        <button class="ally-card" data-go="perks">
-          <span class="perk-ic">${ic(ally.ic)}</span>
-          <span><span class="mono">Comercio aliado</span><b>${ally.n}</b><small>${ally.what} · ${ally.where}</small></span>
-          <span class="pill">${ally.cost} pts</span>
-        </button>
-      </div>
+      ${ally ? `<div class="sec">
+        <div class="sec-h pad" ${r(5)}><h2>Comercios aliados</h2><button class="link" data-go="perks">Ver todos</button></div>
+        <div class="allies pad" ${r(5)}>
+          <button class="ally-main" data-go="perks" data-p="${ally.id}" style="--c:${ally.c}">
+            <span class="ht halftone"></span>
+            <span class="mono">Destacado · ${ally.cat}</span>
+            <b>${ally.n}</b>
+            <span class="am-what">${ally.what}</span>
+            <small>${ic('pin')}${ally.where}</small>
+            <span class="am-pts">${ally.cost}<em>pts</em></span>
+          </button>
+          ${allies.length ? `<div class="ally-row" style="--n:${allies.length}">${allies.map(p => `<button class="ally-mini" data-go="perks" data-p="${p.id}" style="--c:${p.c}">
+            <span class="am-ic">${ic(p.ic)}</span><b>${p.n}</b><small>${p.what}</small><em>${p.isNew ? 'Nuevo · ' : ''}${p.cost} pts</em></button>`).join('')}</div>` : ''}
+        </div>
+      </div>` : ''}
 
       <div class="sec">
         <div class="sec-h pad" ${r(6)}><h2>Esta semana</h2><button class="link" data-tab="list">Ver todos</button></div>
@@ -616,23 +631,27 @@ const VIEWS = {
     const norm = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
     const q = norm(S.q || '');
     const items = CH.filter(c => S.filter === 'long' ? c.long : GROUPS[S.filter] ? GROUPS[S.filter].includes(c.type) : true)
-      .filter(c => !q || norm(c.title + ' ' + c.place + ' ' + TYPES[c.type].label + ' ' + c.org).includes(q));
+      .filter(c => !q || norm(c.title + ' ' + c.place + ' ' + TYPES[c.type].label + ' ' + c.org).includes(q))
+      .sort((x, y) => !!y.isNew - !!x.isNew);   /* lo recién publicado, primero */
     return `
       <div class="page-h">
         <div class="eyebrow mono" ${r(0)}>Semana del ${rangeLbl(16, 22)}</div>
         <h1 class="h-display" ${r(1)}>Desafíos</h1>
         <p ${r(2)}>Todos en un solo lugar, con día, hora y lugar. Actividades cortas y jornadas largas para hacer con gente de toda la facu.</p>
       </div>
-      <label class="search pad" ${r(3)}>${ic('search')}<input id="q" type="search" placeholder="Buscar: estudio, huerta, maratón…" value="${S.q || ''}" autocomplete="off"></label>
+      <label class="search pad" ${r(3)}>${ic('search')}<input id="q" type="search" placeholder="Buscar: estudio, huerta, maratón…" value="${esc(S.q)}" autocomplete="off"></label>
       <div class="filters" ${r(3)}>${chips}</div>
-      <div class="tags">${items.length ? items.map((c, i) => tag(c, 4 + i)).join('') : '<div class="empty">Nada por acá esta semana.</div>'}</div>
+      <div class="tags">${items.length ? items.map((c, i) => tag(c, 4 + i)).join('') : `<div class="empty">${S.q ? 'No encontramos desafíos con esa búsqueda.' : 'Nada por acá esta semana.'}</div>`}</div>
       <div class="sec pad" ${r(10)}>${isAdmin()
         ? `<button class="propose" data-newact>${ic('plus')}<span><b>Crear actividad</b><small>Modo administrador: se publica al instante para todos.</small></span></button>`
         : `<button class="propose" data-propose>${ic('plus')}<span><b>Proponé un desafío</b><small>Tu idea pasa por Bienestar y, si suma, se publica para todos.</small></span></button>`}</div>`;
   },
 
   detail(id) {
-    const c = byId(id), t = TYPES[c.type];
+    const c = byId(id);
+    if (!c) return `<div class="page-h with-back">${backBtn(false)}<h1 class="h-display">Ya no está disponible</h1><p>Bienestar dio de baja esta actividad. Mirá las otras de la semana.</p></div>
+      <div class="sec pad"><button class="btn" data-tab="${S.role === 'admin' ? 'a_acts' : S.role === 'shop' ? 's_acts' : 'list'}">Ver actividades <span class="arrow">${ic('arrow')}</span></button></div>`;
+    const t = TYPES[c.type], n = goingOf(c);
     const joined = isJoined(id), done = isDone(id);
     const cta = S.role === 'admin'
       ? `<button class="btn" data-editact="${id}">Editar actividad <span class="arrow">${ic('arrow')}</span></button>`
@@ -642,6 +661,8 @@ const VIEWS = {
       ? `<button class="btn ghost" disabled>${ic('check')} Sellado · +${c.pts} pts</button>`
       : joined
         ? `<button class="btn tomato" data-seal="${id}">${ic('seal')} Sellar asistencia</button>`
+        : n >= c.cap
+        ? `<button class="btn ghost" disabled>Cupo completo · ${c.cap} lugares</button>`
         : `<button class="btn" data-join="${id}">Sumarme <span class="arrow">${ic('arrow')}</span></button>`;
     return `
       <div class="detail-hero" style="--c:${t.c}">
@@ -675,8 +696,8 @@ const VIEWS = {
       </div>
       <div class="detail-body">
         ${c.sponsor && sponsorLive(c) ? sponsorCard(c, 4) : ''}
-        <div class="going" ${r(4)}><span class="faces">${faces(4)}<span class="more">+${c.going + (joined ? 1 : 0) - 4}</span></span>
-          <p><b>Participantes (${c.going + (joined ? 1 : 0)})</b> de ${c.cap} lugares.<br>${c.id === 'estudio' ? '3 cursan con vos Análisis II.' : 'Hay gente de ' + S.carrera + ' y de otras carreras.'}</p></div>
+        <div class="going" ${r(4)}>${c.going ? `<span class="faces">${faces(Math.min(4, n))}${n > 4 ? `<span class="more">+${n - 4}</span>` : ''}</span>` : ''}
+          <p><b>Participantes (${n})</b> de ${c.cap} lugares.<br>${!n ? 'Todavía no se anotó nadie. ¡Podés arrancar vos!' : n === 1 && joined ? 'Sos la primera persona anotada.' : c.id === 'estudio' ? '3 cursan con vos Análisis II.' : 'Hay gente de ' + S.carrera + ' y de otras carreras.'}</p></div>
 
         ${joined && !done ? `<div class="joined-row" ${r(5)}><button class="cal-btn" data-cal="${id}">${ic('bell')}Agregar a mi calendario</button><button class="link" data-unjoin="${id}">Ya no puedo ir</button></div>` : ''}
         <div class="sec" ${r(6)}><p>${c.text}</p></div>
@@ -871,7 +892,7 @@ const VIEWS = {
       const act = locked
         ? `<span class="pt-lock">${ic(LV_IC[p.lvl])}Se desbloquea en nivel ${LEVELS[p.lvl][0]}</span>`
         : `<button class="btn pk-btn${got ? ' ghost' : ''}" data-perk="${p.id}" ${!can && !got ? 'disabled' : ''}>${got ? 'Ver código' : 'Canjear por ' + p.cost + ' pts'}</button>`;
-      return `<div class="pk${locked ? ' locked' : ''}" style="--c:${p.c}" ${r(4 + i)}>
+      return `<div class="pk${locked ? ' locked' : ''}" id="pk-${p.id}" style="--c:${p.c}" ${r(4 + i)}>
         <div class="pk-shop">
           <span class="pk-ic">${ic(p.ic)}</span>
           <div><span class="mono">${p.cat} · local aliado</span><b>${p.n}</b>
@@ -1009,7 +1030,8 @@ function afterRender(name) {
 
   clearInterval(pauseTimer);
   if (name === 'pause') startPause();
-  if (name === 'home' && !pushShown) { pushShown = true; setTimeout(showPush, 2600); }
+  if (name === 'home' && !pushShown) { pushShown = true; setTimeout(() => { const n = S.notes.find(x => x.id === 'n0' && !x.read); if (n && byId('huerta') && !$('#push').classList.contains('on')) showPush(n); }, 2600); }
+  if (name === 'perks' && current.param && !view.classList.contains('still')) document.getElementById('pk-' + current.param)?.scrollIntoView({ block: 'center' });
 }
 
 /* carrusel de bienvenida: puntos, botón y animación de la diapositiva activa */
@@ -1026,9 +1048,17 @@ function bindOnb() {
   let t; tr.addEventListener('scroll', () => { clearTimeout(t); t = setTimeout(sync, 60); }, { passive: true });
 }
 
-function showPush() {
-  const p = $('#push'); p.classList.add('on');
-  setTimeout(() => p.classList.remove('on'), 6500);
+/* muestra un aviso arriba de todo; al tocarlo lleva a la pantalla que corresponde */
+let pushNote = null, pushT;
+function renderPush() {
+  const b = $('#push .push-b'); if (!b || !pushNote) return;
+  b.innerHTML = T(`<span class="push-h mono">DESAFÍO BIENESTAR · ahora</span><strong>${pushNote.title}</strong><span>${pushNote.text}</span>`);
+}
+function showPush(note) {
+  const p = $('#push'); if (!p || !note) return;
+  pushNote = note; renderPush();
+  p.classList.add('on');
+  clearTimeout(pushT); pushT = setTimeout(() => p.classList.remove('on'), 6500);
 }
 
 function startPause() {
@@ -1146,9 +1176,10 @@ function helpSheet() {
 }
 
 
+let openRedeem = null;   /* canje abierto: si el comercio lo valida, la hoja se actualiza sola */
 function redeemSheet(id) {
   const p = PERKS.find(x => x.id === id), sp = SPONSORS[p.n] || {};
-  const code = S.codes[id];
+  const code = S.codes[id]; openRedeem = id;
   const head = `<div class="mono" style="color:${p.c};margin-bottom:6px">${p.cat} · local aliado</div>
     <h2>${p.n}</h2>
     <p class="pk-where" style="margin-bottom:2px">${ic('pin')}${p.where}</p>
@@ -1158,7 +1189,7 @@ function redeemSheet(id) {
     <p class="sub"><b>Canje validado por el comercio.</b> Ya lo usaste. Podés volver a canjear en este local en 15 días.</p>
     <div style="height:14px"></div><button class="btn ghost" data-close>Listo</button>`);
   if (code) return openSheet(`${head}
-    <p class="sub">Mostrale este código a quien te atiende. Vence en 10 minutos.</p>
+    <p class="sub" data-waiting="${id}">Mostrale este código a quien te atiende. Vence en 10 minutos.</p>
     <div class="code4">${[...code].map(d => `<span>${d}</span>`).join('')}</div>
     <p class="mono fine" style="text-align:center">Próximo canje en este comercio: en 15 días</p>
     <div style="height:14px"></div><button class="btn ghost" data-close>Listo</button>`);
@@ -1173,7 +1204,7 @@ const clean = t => String(t || '').replace(/[<>"&]/g, '').trim();
 /* ---------- admin: perfil, alta y edición de actividades ---------- */
 /* el selector Estudiante / Admin vive afuera del teléfono (barra de la demo); acá solo se sincroniza su estado */
 function syncRole() {
-  if (typeof renderTabbar === 'function') renderTabbar();
+  if (typeof renderTabbar === 'function') { renderTabbar(); paintBadges(); }
   document.querySelectorAll('[data-role]').forEach(b => b.classList.toggle('on', b.dataset.role === (S.role || 'student')));
 }
 
@@ -1228,7 +1259,10 @@ function saveActivity(id) {
     sponsor: esc(v('af-sponsor')) || undefined, sponsorTxt: esc(v('af-sponsortxt')) || undefined,
     sponsorWhere: esc(v('af-sponsorwhere')) || undefined, sponsorIg: esc(v('af-sponsorig')).replace(/^@/, '') || undefined,
   };
-  if (prev) CH[CH.indexOf(prev)] = a; else CH.push(a);
+  if (prev) CH[CH.indexOf(prev)] = a; else { a.isNew = true; CH.push(a); }
+  const when = `${a.dow} ${a.time} · ${a.place}`;
+  if (!prev) notify('student', a.type, `Nueva actividad: ${a.title}`, when, ['detail', a.id]);
+  else if (isJoined(a.id) && !isDone(a.id) && (prev.day !== a.day || prev.time !== a.time || prev.place !== a.place)) notify('student', 'bell', `Cambió una actividad tuya: ${a.title}`, when, ['detail', a.id]);
   S.created = S.created.filter(x => x.id !== a.id).concat(a);
   save(); closeSheet(); refresh();
   toast(prev ? `${ic('check')} Cambios guardados` : `${ic('bell')} Publicada · notificamos a los estudiantes`);
@@ -1236,6 +1270,8 @@ function saveActivity(id) {
 
 function deleteActivity(id) {
   const c = byId(id); if (!c) return;
+  if (isJoined(id) && !isDone(id)) notify('student', 'bell', `Se canceló: ${c.title}`, 'Mirá las otras actividades de la semana.', ['list']);
+  if (c.sponsor === SHOP) notify('shop', 'bell', 'Se canceló una actividad que apoyás', c.title, ['s_acts', null, 'mine']);
   CH.splice(CH.indexOf(c), 1);
   S.created = S.created.filter(x => x.id !== id); if (!S.deleted.includes(id)) S.deleted.push(id);
   S.joined = S.joined.filter(x => x !== id); S.done = S.done.filter(x => x !== id);
@@ -1318,7 +1354,8 @@ function bindHold(el) {
 function sealed(id) {
   const c = byId(id);
   closeSheet();
-  if (!isDone(id)) { S.done.push(id); S.points += c.pts; S.earned = (S.earned ?? 0) + c.pts; save(); }
+  if (!c) { refresh(); return toast(`${ic('bell')} Esa actividad ya no está disponible`); }
+  if (!isDone(id)) { notify('admin', 'seal', 'Asistencia sellada', `${c.title} · +${c.pts} pts para el estudiante`, ['detail', id]); S.done.push(id); S.points += c.pts; S.earned = (S.earned ?? 0) + c.pts; save(); }
   try { navigator.vibrate && navigator.vibrate([20, 40, 30]); } catch {}
   const fx = $('#stampFx');
   const seeds = Array.from({ length: 14 }, (_, i) => {
@@ -1338,7 +1375,7 @@ document.addEventListener('click', e => {
   if (!el) return;
   const d = el.dataset;
 
-  if (el.id === 'push') { $('#push').classList.remove('on'); return go('detail', 'huerta'); }
+  if (el.id === 'push') { $('#push').classList.remove('on'); return pushNote && openNote(pushNote.id); }
   if ((d.join || d.seal || d.redeem || d.perk || 'propose' in d || d.tab === 'stamp') && suspended()) return toast(`${ic('bell')} Tu cuenta está suspendida. Escribile a Bienestar Estudiantil.`);
   if (el.id === 'resetBtn') { try { localStorage.setItem('desafio-bienestar', JSON.stringify({ uni: S.uni })); } catch {} return location.reload(); }
 
@@ -1373,10 +1410,19 @@ document.addEventListener('click', e => {
 
   /* desafíos */
   if (d.filter) { S.filter = d.filter; save(); return refresh(); }
-  if (d.join) { S.joined.push(d.join); save(); toast(`${ic('bell')} Anotado · te avisamos 1 h antes`); return refresh(); }
+  if (d.join) {
+    const c = byId(d.join); if (!c || isJoined(c.id)) return refresh();
+    if (goingOf(c) >= c.cap) { toast(`${ic('bell')} Ya no quedan lugares`); return refresh(); }
+    S.joined.push(c.id);
+    notify('admin', 'people', 'Nuevo inscripto', `${c.title} · ${goingOf(c)} de ${c.cap} lugares`, ['detail', c.id]);
+    if (c.sponsor === SHOP) notify('shop', 'people', 'Se sumó alguien a una actividad que apoyás', `${c.title} · ${goingOf(c)} de ${c.cap} lugares`, ['detail', c.id]);
+    save(); toast(`${ic('bell')} Anotado · te avisamos 1 h antes`); return refresh(); }
   if (d.seal) return sealSheet(d.seal);
   if (d.cal) return toast(`${ic('bell')} Agregado a tu calendario · te avisamos 1 h antes`);
-  if (d.unjoin) { S.joined = S.joined.filter(x => x !== d.unjoin); save(); toast(`${ic('check')} Liberaste tu lugar para otra persona`); return refresh(); }
+  if (d.unjoin) {
+    const c = byId(d.unjoin); S.joined = S.joined.filter(x => x !== d.unjoin);
+    if (c) notify('admin', 'people', 'Se liberó un lugar', `${c.title} · ${goingOf(c)} de ${c.cap} lugares`, ['detail', c.id]);
+    save(); toast(`${ic('check')} Liberaste tu lugar para otra persona`); return refresh(); }
 
   /* salud mental */
   if (d.mood !== undefined) { S.mood = +d.mood || null; save(); return refresh(); }
@@ -1398,11 +1444,14 @@ document.addEventListener('click', e => {
   if ('copy' in d) { try { navigator.clipboard?.writeText('LU-BIEN-26')?.catch(() => {}); } catch {} return toast(`${ic('share')} Código copiado · compartilo`); }
 
   /* campanita y beneficios */
-  if ('bell' in d) { const p = $('#push'); p.classList.remove('on'); void p.offsetWidth; p.classList.add('on'); setTimeout(() => p.classList.remove('on'), 6000); return; }
+  if ('bell' in d) return notesSheet();
   if (d.perk) return redeemSheet(d.perk);
   if (d.redeem) {
     const p = PERKS.find(x => x.id === d.redeem); if (S.points < p.cost) return;
-    S.points -= p.cost; S.perks.push(p.id); S.codes[p.id] = String(1000 + Math.floor(Math.random() * 9000)); save();
+    S.points -= p.cost; S.perks.push(p.id); S.codes[p.id] = String(1000 + Math.floor(Math.random() * 9000));
+    notify('admin', 'gift', 'Beneficio canjeado', `${p.n} · ${p.what}`, ['a_shops']);
+    if (p.n === SHOP) notify('shop', 'gift', 'Hay un canje para validar', `${p.what} · pedile el código al estudiante`, ['s_redeem']);
+    save();
     if (current.name === 'perks') refresh();
     return redeemSheet(p.id);
   }

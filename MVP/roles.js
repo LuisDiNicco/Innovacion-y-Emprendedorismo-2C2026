@@ -15,7 +15,7 @@ const sponsorLive = c => !c.sponsor || (S.shopStatus[c.sponsor] || 'active') ===
 const suspended = () => S.userState.me === 'suspended';
 const goingOf = c => c.going + (isJoined(c.id) ? 1 : 0);                                      /* incluye tu propia inscripción */
 const perkOf = n => PERKS.find(p => p.n === n);
-const canjesOf = n => { const p = perkOf(n); return 9 + (n.length * 7) % 31 + (p && S.perks.includes(p.id) ? 1 : 0); };   /* un solo número para admin y comercio */
+const canjesOf = n => { const p = perkOf(n); if (p?.isNew) return S.perks.includes(p.id) ? 1 : 0; return 9 + (n.length * 7) % 31 + (p && S.perks.includes(p.id) ? 1 : 0); };   /* un solo número para admin y comercio */
 const pendingCode = () => { const c = S.codes[shopPerk().id]; return c && !S.validated.includes(c) ? c : null; };
 const suspendedCount = () => Object.values(S.userState).filter(v => v === 'suspended').length;
 const raCount = (arr, st) => arr.filter(p => p.status === st).length;
@@ -63,12 +63,11 @@ const segs = (opts, cur, act) => `<div class="seg pad" ${r(2)}><div style="grid-
 const trio = (arr, i) => `<div class="sec pad trio" ${r(i)}>${arr.map(([n, l]) => `<div><b data-count="${n}">0</b><span>${l}</span></div>`).join('')}</div>`;
 const kpi = (n, l, sub) => `<div class="kpi2"><b>${n}</b><span>${l}</span>${sub ? `<small>${sub}</small>` : ''}</div>`;
 const bars = (vals, labels, color) => { const m = Math.max(...vals); return `<div class="mbars">${vals.map((v, i) => `<div><i style="height:${Math.round(v / m * 100)}%;background:${color || 'var(--unlam)'}"></i><em>${labels[i]}</em></div>`).join('')}</div>`; };
-const DAYS7 = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
 const stPill = st => ({ active: ['Activo', 'ok'], pending: ['Pendiente', 'wait'], paused: ['Pausado', 'off'], suspended: ['Suspendido', 'off'], approved: ['Publicada', 'ok'], rejected: ['Rechazada', 'off'] }[st] || ['', '']);
 const pill = st => { const [l, c] = stPill(st); return `<span class="stp ${c}">${l}</span>`; };
 const actRow = (c, i, edit) => `<div class="ag-item" style="--c:${TYPES[c.type].c}" ${r(8 + Math.min(i, 8))}>
     <div class="ag-when"><b>${c.time}</b><span>${c.dow} ${dnum(c.day)}</span></div>
-    <button class="ag-body" data-go="detail" data-p="${c.id}"><span class="mono">${TYPES[c.type].label} · ${durTxt(c.mins)}</span><b>${c.title}</b><small>${ic('people')}${goingOf(c)} de ${c.cap} inscriptos${c.sponsor ? ' · ' + c.sponsor : ''}</small></button>
+    <button class="ag-body" data-go="detail" data-p="${c.id}"><span class="mono">${TYPES[c.type].label} · ${durTxt(c.mins)}</span><b>${c.title}</b><small>${ic('people')}${goingOf(c)} de ${c.cap} inscriptos${isDone(c.id) ? ' · 1 sello nuevo' : ''}${c.sponsor ? ' · ' + c.sponsor : ''}</small></button>
     ${edit ? `<button class="ag-act" data-editact="${c.id}" aria-label="Editar actividad">${ic('arrow')}</button>` : '<span></span>'}
   </div>`;
 const sortedCH = () => [...CH].sort((a, b) => a.day - b.day || a.time.localeCompare(b.time));
@@ -161,7 +160,9 @@ Object.assign(VIEWS, {
       <div class="sec pad" ${r(5)}>${pend
         ? `<button class="propose" data-ra="gopend">${ic('bell')}<span><b>${pend} ${pend === 1 ? 'propuesta espera' : 'propuestas esperan'} tu revisión</b><small>De estudiantes y comercios. Aprobá para publicarlas en Desafíos.</small></span></button>`
         : `<div class="privacy">${ic('check')}<p><b>Todo al día.</b> No hay propuestas pendientes.</p></div>`}</div>
-      <div class="sec pad" ${r(6)}><div class="card2"><div class="mono">Participación semanal</div>${bars([22, 27, 31, 26, 34, 37, 41], DAYS7)}<small class="c2s">Estudiantes que sellaron asistencia por día</small></div></div>
+      <div class="sec"><div class="sec-h pad" ${r(6)}><h2>Últimos movimientos</h2><button class="link" data-bell>Ver todos</button></div>
+        <div class="note-list pad" ${r(6)}>${notesOf('admin').slice(0, 4).map(noteRow).join('')}</div></div>
+      <div class="sec pad" ${r(6)}><div class="card2"><div class="mono">Participación semanal</div>${bars([22, 27, 31, 26, 34, 37, 41 + S.done.length], WEEK7.map(d => d.split(' ')[0]))}<small class="c2s">Asistencias selladas por día · hoy van ${41 + S.done.length}</small></div></div>
       <div class="sec"><div class="sec-h pad" ${r(7)}><h2>Más inscriptos</h2></div><div class="ag-list pad">${top.map((c, i) => actRow(c, i, false)).join('')}</div></div>
       <div class="sec pad" ${r(12)}><div class="privacy">${ic('check')}<p><b>Ves datos agregados.</b> Cantidad de inscriptos y asistencia, nunca cómo se siente cada estudiante.</p></div></div>`;
   },
@@ -212,15 +213,15 @@ Object.assign(VIEWS, {
         : k === 'active' ? `<button class="btn ghost sm" data-ra="shopst" data-rid="${n}|paused">Pausar</button>` : `<button class="btn sm" data-ra="shopst" data-rid="${n}|active">Reactivar</button>`;
       return `<div class="shopc" style="--c:${sp.c}" ${r(5 + Math.min(i, 8))}>
         <div class="shopc-h"><span class="pk-ic">${ic(sp.ic)}</span><div><span class="mono">${sp.cat}</span><b>${n}</b><small>${ic('pin')}${sp.where}</small></div>${pill(k)}</div>
-        <div class="shopc-m"><span><b>${canjesOf(n)}</b> canjes</span><span><b>${apoya}</b> ${apoya === 1 ? 'actividad' : 'actividades'}</span><span>@${sp.ig}</span></div>
+        <div class="shopc-m"><span><b>${canjesOf(n)}</b> canjes</span><span><b>${apoya}</b> ${apoya === 1 ? 'actividad' : 'actividades'}</span>${sp.ig ? `<span>@${sp.ig}</span>` : '<span></span>'}</div>
         ${perkOf(n) ? `<div class="shopc-rw">${ic('gift')}<span>${perkOf(n).what}</span><b>${perkOf(n).cost} pts</b></div>` : `<div class="shopc-rw none">${ic('gift')}<span>Solo apoya actividades · sin beneficio canjeable</span></div>`}
         <div class="prop-act">${acts}</div>
       </div>`; };
-    const names = shopNames(), sug = S.suggested;
+    const names = shopNames().sort((x, y) => !!perkOf(y)?.isNew - !!perkOf(x)?.isNew), sug = S.suggested;
     return `${head('Administración', 'Comercios')}
       ${trio([[names.filter(n => st(n) === 'active').length, 'activos'], [names.filter(n => st(n) === 'pending').length, 'pendientes'], [names.reduce((a, n) => a + canjesOf(n), 0), 'canjes este mes']], 3)}
-      <div class="sec pad" ${r(4)}><button class="propose" data-joinbiz>${ic('plus')}<span><b>Invitar a un comercio</b><small>Se suma a Solicitudes. Hasta que lo aprobás, no aparece para los estudiantes.</small></span></button></div>
-      ${sug.length ? `<div class="sec"><div class="sec-h pad"><h2>Solicitudes</h2><span class="mono" style="color:var(--ink-3)">${sug.length}</span></div><div class="sec pad shop-list">${sug.map(g => `<div class="shopc sug"><div class="shopc-h" style="grid-template-columns:1fr auto"><div><span class="mono">${g.by}</span><b>${g.name}</b><small>${ic('pin')}${g.where || 'Sin dirección'}</small></div>${g.status === 'new' ? '<span class="stp wait">Nueva</span>' : '<span class="stp ok">Contactado</span>'}</div><div class="prop-act"><button class="btn ghost sm" data-ra="sugdel" data-rid="${g.id}">Descartar</button>${g.status === 'new' ? `<button class="btn sm" data-ra="sugok" data-rid="${g.id}">Enviar alta</button>` : ''}</div></div>`).join('')}</div></div>` : ''}
+      <div class="sec pad" ${r(4)}><button class="propose" data-joinbiz>${ic('plus')}<span><b>Invitar a un comercio</b><small>Entra en Solicitudes. Hasta que lo sumás como aliado, no aparece para los estudiantes.</small></span></button></div>
+      ${sug.length ? `<div class="sec"><div class="sec-h pad"><h2>Solicitudes</h2><span class="mono" style="color:var(--ink-3)">${sug.length}</span></div><div class="sec pad shop-list">${sug.map(g => `<div class="shopc sug"><div class="shopc-h" style="grid-template-columns:1fr auto"><div><span class="mono">${g.by}</span><b>${g.name}</b><small>${ic('pin')}${g.where || 'Sin dirección'}</small></div>${g.status === 'new' ? '<span class="stp wait">Nueva</span>' : '<span class="stp ok">Contactado</span>'}</div><div class="prop-act"><button class="btn ghost sm" data-ra="sugdel" data-rid="${g.id}">Descartar</button>${g.status === 'new' ? `<button class="btn sm" data-ra="sugok" data-rid="${g.id}">Contactar</button>` : `<button class="btn sm" data-ra="addform" data-rid="${g.id}">Sumar como aliado</button>`}</div></div>`).join('')}</div></div>` : ''}
       <div class="sec"><div class="sec-h pad"><h2>Aliados</h2><span class="mono" style="color:var(--ink-3)">${names.length}</span></div><div class="sec pad shop-list">${names.map(card).join('')}</div></div>`;
   },
 
@@ -260,7 +261,7 @@ Object.assign(VIEWS, {
       ? `<div class="sec pad" ${r(4)}><button class="propose" data-ra="newprop">${ic('plus')}<span><b>Proponer una actividad</b><small>Tu idea pasa por Bienestar y, si suma, se publica con tu comercio como sponsor.</small></span></button></div>
          <div class="sec"><div class="sec-h pad" ${r(5)}><h2>Las que apoyás</h2><span class="mono" style="color:var(--ink-3)">${mine.length}</span></div><div class="ag-list pad">${mine.map((c, i) => actRow(c, i, false)).join('')}</div></div>
          <div class="sec"><div class="sec-h pad" ${r(6)}><h2>Buscan sponsor</h2><span class="mono" style="color:var(--ink-3)">${free.length}</span></div>
-           <div class="ag-list pad">${free.length ? free.map(c => `<div class="ofr" style="--c:${TYPES[c.type].c}"><button class="ag-body" data-go="detail" data-p="${c.id}"><span class="mono">${TYPES[c.type].label} · ${dayLbl(c.day)} ${c.time}</span><b>${c.title}</b><small>${ic('people')}${c.going} de ${c.cap} inscriptos</small></button>${offered(c.id) ? '<span class="stp wait">Ofrecido</span>' : `<button class="chip sm" data-ra="offer" data-rid="${c.id}">Sumarme</button>`}</div>`).join('') : '<div class="ag-empty"><p>Todas las actividades ya tienen sponsor.</p></div>'}</div></div>`
+           <div class="ag-list pad">${free.length ? free.map(c => `<div class="ofr" style="--c:${TYPES[c.type].c}"><button class="ag-body" data-go="detail" data-p="${c.id}"><span class="mono">${TYPES[c.type].label} · ${dayLbl(c.day)} ${c.time}</span><b>${c.title}</b><small>${ic('people')}${goingOf(c)} de ${c.cap} inscriptos</small></button>${offered(c.id) ? '<span class="stp wait">Ofrecido</span>' : `<button class="chip sm" data-ra="offer" data-rid="${c.id}">Sumarme</button>`}</div>`).join('') : '<div class="ag-empty"><p>Todas las actividades ya tienen sponsor.</p></div>'}</div></div>`
       : `<div class="sec pad" ${r(4)}><button class="propose" data-ra="newprop">${ic('plus')}<span><b>Proponer una actividad</b><small>Con día, lugar y qué aportás.</small></span></button></div>
          <div class="sec pad prop-list">${my.length ? my.map(p => `<div class="prop" ${r(5)}><div class="prop-h"><span class="frm shop">${ic('shop')}${p.kind === 'support' ? 'Apoyo' : 'Propuesta'}</span>${pill(p.status === 'pending' ? 'pending' : p.status)}</div><b>${p.title}</b>${p.kind === 'support' ? '' : `<small>${TYPES[p.type].label} · ${dayLbl(p.day)} ${p.time} · ${p.place}</small>`}${p.sponsorTxt ? `<div class="prop-sp">${ic('gift')}<span><b>Aportás:</b> ${p.sponsorTxt}</span></div>` : ''}</div>`).join('') : '<div class="ag-empty"><p>Todavía no enviaste propuestas.</p></div>'}</div>`;
     return `${head('Panel del comercio', 'Actividades')}${segs([['mine', 'Tus actividades'], ['props', `Propuestas${my.length ? ' · ' + my.length : ''}`]], tab, 'shtab')}${body}`;
@@ -319,7 +320,7 @@ function proposalSheet(kind) {
 function shopSheet(kind) {
   const admin = kind === 'admin';
   openSheet(`<h2>${admin ? 'Invitar a un comercio' : 'Sugerí un comercio'}</h2>
-    <p class="sub">${admin ? 'Queda en Solicitudes hasta que le enviés el alta.' : 'Contanos qué local te gustaría ver en Beneficios. Bienestar lo contacta.'}</p>
+    <p class="sub">${admin ? 'Queda en Solicitudes hasta que lo sumes como aliado.' : 'Contanos qué local te gustaría ver en Beneficios. Bienestar lo contacta.'}</p>
     <div class="form"><label><span class="mono">Nombre del comercio *</span><input id="sg-name" maxlength="50" placeholder="Ej: Kiosco Don Pepe"></label>
     <label><span class="mono">Dirección</span><input id="sg-where" maxlength="80" placeholder="Ej: Rosas 3050, San Justo"></label></div>
     <div style="height:18px"></div><button class="btn" data-ra="sendshop" data-rid="${kind}">${admin ? 'Agregar a Solicitudes' : 'Enviar sugerencia'}</button>`);
@@ -329,7 +330,7 @@ const suspBanner = () => suspended() ? `<div class="sec pad"><div class="prop-sp
 const myProps = () => {
   const mine = S.proposals.filter(p => p.uid === 'me');
   if (!mine.length) return '';
-  return `<div class="sec"><div class="sec-h pad"><h2>Tus propuestas</h2><span class="mono" style="color:var(--ink-3)">${mine.length}</span></div><div class="sec pad prop-list">${mine.map(p => `<div class="prop"><div class="prop-h"><b>${p.title}</b>${pill(p.status)}</div><small>${p.status === 'approved' ? 'Ya está publicada en Desafíos' : p.status === 'rejected' ? 'Bienestar no la pudo sumar esta vez' : 'Bienestar la está revisando'}</small></div>`).join('')}</div></div>`;
+  return `<div class="sec"><div class="sec-h pad"><h2>Tus propuestas</h2><span class="mono" style="color:var(--ink-3)">${mine.length}</span></div><div class="sec pad prop-list">${mine.map(p => `<div class="prop"><div class="prop-h"><b>${p.title}</b>${pill(p.status)}</div><small>${p.status === 'approved' && p.actId && !byId(p.actId) ? 'Se publicó, pero Bienestar la dio de baja' : p.status === 'approved' ? 'Ya está publicada en Desafíos' : p.status === 'rejected' ? 'Bienestar no la pudo sumar esta vez' : 'Bienestar la está revisando'}</small>${byId(p.actId) ? `<button class="link" data-go="detail" data-p="${p.actId}">Ver la actividad</button>` : ''}</div>`).join('')}</div></div>`;
 };
 ['home', 'perks'].forEach(k => { const f = VIEWS[k]; VIEWS[k] = p => suspBanner() + f(p); });
 { const f = VIEWS.list; VIEWS.list = p => suspBanner() + f(p) + myProps(); }
@@ -337,16 +338,16 @@ const myProps = () => {
 /* ---------- acciones ---------- */
 function publishFromProposal(p) {
   if (p.kind === 'support') {
-    const c = byId(p.target); if (!c) return;
+    const c = byId(p.target); if (!c) return null;
     const a = { ...c, created: true, sponsor: p.by, sponsorTxt: p.sponsorTxt || 'Apoya esta actividad.' };
-    CH[CH.indexOf(c)] = a; S.created = S.created.filter(x => x.id !== a.id).concat(a); return;
+    CH[CH.indexOf(c)] = a; S.created = S.created.filter(x => x.id !== a.id).concat(a); return a;
   }
-  const a = { id: 'a' + Date.now().toString(36) + p.id, created: true, type: p.type, day: p.day, dow: dowFor(p.day), time: p.time, mins: 30, pts: 30, long: false,
+  const a = { id: 'a' + Date.now().toString(36) + p.id, created: true, isNew: true, type: p.type, day: p.day, dow: dowFor(p.day), time: p.time, mins: 30, pts: 30, long: false,
     title: p.title, place: p.place, org: p.from === 'shop' ? p.by : 'Propuesta de estudiantes', going: 0, cap: 20,
     text: p.text || 'Actividad propuesta por la comunidad. Llegás, te sumás y te vas con algo hecho.', bring: ['Ganas de participar'],
     yieldN: '20', yieldT: 'lugares para estudiantes de toda la facu.',
     sponsor: p.from === 'shop' ? p.by : undefined, sponsorTxt: p.from === 'shop' ? (p.sponsorTxt || undefined) : undefined };
-  CH.push(a); S.created.push(a);
+  CH.push(a); S.created.push(a); return a;
 }
 
 document.addEventListener('click', e => {
@@ -359,25 +360,50 @@ document.addEventListener('click', e => {
     case 'admtab': S.admTab = id; save(); return go('a_acts', null, { still: true });
     case 'shtab': S.shTab = id; save(); return go('s_acts', null, { still: true });
     case 'gopend': S.admTab = 'pend'; save(); return go('a_acts');
-    case 'approve': { const p = S.proposals.find(x => x.id === id); if (!p) return;
+    case 'approve': { const p = S.proposals.find(x => x.id === id); if (!p || p.status !== 'pending') return;
+      if (p.kind === 'support' && !byId(p.target)) { p.status = 'rejected'; save(); refresh(); return toast(`${ic('bell')} Esa actividad ya no existe`); }
       if (p.kind === 'support' && byId(p.target)?.sponsor) { p.status = 'rejected'; save(); refresh(); return toast(`${ic('bell')} Esa actividad ya tiene sponsor`); }
-      publishFromProposal(p); p.status = 'approved'; save(); refresh(); return toast(`${ic('bell')} Publicada · se notificó a los estudiantes`); }
-    case 'reject': { const p = S.proposals.find(x => x.id === id); if (!p) return; p.status = 'rejected'; save(); refresh(); return toast(`${ic('check')} Propuesta rechazada · se avisó a quien la envió`); }
-    case 'usr': { const on = S.userState[id] === 'suspended'; if (on) delete S.userState[id]; else S.userState[id] = 'suspended'; save(); refresh(); return toast(on ? `${ic('check')} Usuario reactivado` : `${ic('bell')} Usuario suspendido`); }
-    case 'shopst': { const [n, st] = id.split('|'); if (st === 'active') delete S.shopStatus[n]; else S.shopStatus[n] = st; save(); refresh(); return toast(st === 'active' ? `${ic('check')} ${n} ya aparece para los estudiantes` : `${ic('bell')} ${n} dejó de aparecer`); }
+      const a = publishFromProposal(p); p.status = 'approved'; p.actId = a.id;
+      const when = `${a.dow} ${a.time} · ${a.place}`;
+      if (p.by === SHOP) notify('shop', 'check', p.kind === 'support' ? 'Ya apoyás una actividad' : 'Publicamos tu actividad', a.title, ['detail', a.id]);
+      if (p.kind !== 'support') notify('student', a.type, p.uid === 'me' ? `¡Publicamos tu propuesta: ${a.title}!` : `Nueva actividad: ${a.title}`, when, ['detail', a.id]);
+      save(); refresh(); return toast(p.kind === 'support' ? `${ic('check')} ${p.by} ya aparece como sponsor` : `${ic('bell')} Publicada · se notificó a los estudiantes`); }
+    case 'reject': { const p = S.proposals.find(x => x.id === id); if (!p) return; p.status = 'rejected';
+      if (p.uid === 'me') notify('student', 'bell', 'Esta vez no pudimos sumar tu propuesta', `${p.title} · podés enviar otra cuando quieras`, ['list']);
+      if (p.by === SHOP) notify('shop', 'bell', 'Bienestar no aprobó tu propuesta', p.title, ['s_acts', null, 'props']);
+      save(); refresh(); return toast(`${ic('check')} Propuesta rechazada · se avisó a quien la envió`); }
+    case 'usr': { const on = S.userState[id] === 'suspended'; if (on) delete S.userState[id]; else S.userState[id] = 'suspended';
+      if (id === 'me') notify('student', 'bell', on ? 'Tu cuenta volvió a estar activa' : 'Tu cuenta fue suspendida', on ? 'Ya podés sumarte, sellar y canjear.' : 'Podés ver la app, pero no sumarte, sellar ni canjear.', ['home']);
+      save(); refresh(); return toast(on ? `${ic('check')} Usuario reactivado` : `${ic('bell')} Usuario suspendido`); }
+    case 'shopst': { const [n, st] = id.split('|'); if (st === 'active') delete S.shopStatus[n]; else S.shopStatus[n] = st;
+      if (st === 'active' && perkOf(n)) notify('student', 'gift', `${n} está en Beneficios`, perkOf(n).what, ['perks', perkOf(n).id]);
+      if (n === SHOP) notify('shop', 'shop', st === 'active' ? 'Tu comercio está activo' : 'Bienestar pausó tu comercio', st === 'active' ? 'Volvés a aparecer para los estudiantes.' : 'No aparece hasta que lo reactiven.', ['s_home']);
+      save(); refresh(); return toast(st === 'active' ? `${ic('check')} ${n} ya aparece para los estudiantes` : `${ic('bell')} ${n} dejó de aparecer`); }
     case 'newprop': return proposalSheet('shop');
-    case 'sugok': { const g = S.suggested.find(x => x.id === id); if (g) g.status = 'contacted'; save(); refresh(); return toast(`${ic('check')} Enviamos el alta a ${g?.name}`); }
+    case 'sugok': { const g = S.suggested.find(x => x.id === id); if (g) g.status = 'contacted'; save(); refresh(); return toast(`${ic('check')} ${g?.name}: contacto registrado`); }
+    case 'addform': return addShopSheet(id);
+    case 'addshop': {
+      const g = S.suggested.find(x => x.id === id), what = val('ns-what'); if (!g) return;
+      if (!what) { document.getElementById('ns-what').classList.add('err'); return toast(`${ic('gift')} Escribí qué entrega el comercio`); }
+      const s = { id: 'c' + Date.now().toString(36), n: g.name, where: g.where, what: esc(what), cost: Math.max(20, +val('ns-cost') || 80) };
+      S.newShops.push(s); S.suggested = S.suggested.filter(x => x.id !== id); applyShops(); applyPerkOver();
+      notify('student', 'gift', `${s.n} es nuevo comercio aliado`, `${s.what} · ${s.cost} pts`, ['perks', s.id]);
+      save(); closeSheet(); refresh(); return toast(`${ic('check')} ${s.n} ya está en Beneficios`);
+    }
     case 'sugdel': S.suggested = S.suggested.filter(x => x.id !== id); save(); refresh(); return toast(`${ic('check')} Solicitud descartada`);
     case 'sendshop': {
-      const name = val('sg-name'), where = val('sg-where');
+      const name = clean(val('sg-name').replace(/\|/g, ' ')), where = val('sg-where');
       if (!name) { document.getElementById('sg-name').classList.add('err'); return toast(`${ic('pin')} Escribí el nombre del comercio`); }
-      S.suggested.unshift({ id: 'g' + Date.now().toString(36), name: esc(name), where: esc(where), by: id === 'admin' ? 'Bienestar (invitación)' : `${esc(S.name)} · ${esc(S.carrera)}`, status: 'new' });
+      if ([...shopNames(), ...S.suggested.map(g => g.name)].some(n => n.toLowerCase() === name.toLowerCase())) return toast(`${ic('shop')} Ese comercio ya está cargado`);
+      S.suggested.unshift({ id: 'g' + Date.now().toString(36), name, where: esc(where), by: id === 'admin' ? 'Bienestar (invitación)' : `${esc(S.name)} · ${esc(S.carrera)}`, status: 'new' });
+      if (id !== 'admin') notify('admin', 'shop', 'Comercio sugerido', `${name} · lo sugirió ${esc(S.name)}`, ['a_shops']);
       save(); closeSheet(); if (current.name === 'a_shops') refresh();
       return toast(id === 'admin' ? `${ic('check')} Comercio agregado a Solicitudes` : `${ic('check')} ¡Gracias! Se lo pasamos a Bienestar`);
     }
     case 'offer': {
       const c = byId(id); if (!c) return;
       S.proposals.push({ id: 'p' + Date.now().toString(36), from: 'shop', by: SHOP, kind: 'support', target: id, title: 'Quiere apoyar: ' + c.title, sponsorTxt: 'Dona insumos y asesoramiento para la actividad.', status: 'pending' });
+      notify('admin', 'gift', 'Un comercio quiere apoyar una actividad', `${SHOP} · ${c.title}`, ['a_acts', null, 'pend']);
       save(); refresh(); return toast(`${ic('check')} Ofrecimiento enviado a Bienestar`);
     }
     case 'sendprop': {
@@ -387,6 +413,7 @@ document.addEventListener('click', e => {
       const shop = id === 'shop';
       S.proposals.unshift({ id: 'p' + Date.now().toString(36), uid: shop ? undefined : 'me', from: shop ? 'shop' : 'student', by: shop ? SHOP : `${esc(S.name)} · ${esc(S.carrera)}`, title: esc(title), type: actType,
         day: +val('pp-day') || TODAY + 1, time: val('pp-time') || '13:00', place: esc(place), text: esc(val('pp-text')), sponsorTxt: shop ? esc(val('pp-sp')) || undefined : undefined, status: 'pending' });
+      notify('admin', shop ? 'shop' : actType, shop ? 'Nueva propuesta de comercio' : 'Nueva propuesta de estudiante', `${shop ? SHOP : esc(S.name)} · ${esc(title)}`, ['a_acts', null, 'pend']);
       save(); closeSheet();
       if (shop) { S.shTab = 'props'; save(); go('s_acts', null, { still: current.name === 's_acts' }); }
       else if (current.name === 'list') refresh();
@@ -397,7 +424,10 @@ document.addEventListener('click', e => {
       if (v.length !== 4) return toast(`${ic('bell')} Ingresá los 4 dígitos del código`);
       if (S.validated.includes(v)) return toast(`${ic('bell')} Ese código ya fue usado`);
       if (v !== real) return toast(`${ic('bell')} Código no válido o vencido`);
-      S.validated.push(v); save(); refresh(); return toast(`${ic('check')} Código válido · entregá: ${perk.what}`);
+      S.validated.push(v);
+      notify('student', 'check', '¡Canje validado!', `${perk.n} · ${perk.what}`, ['perks', perk.id]);
+      notify('admin', 'check', 'Canje validado por el comercio', `${perk.n} · ${perk.what}`, ['a_shops']);
+      save(); refresh(); return toast(`${ic('check')} Código válido · entregá: ${perk.what}`);
     }
     case 'editreward': {
       const p = shopPerk();
@@ -409,7 +439,10 @@ document.addEventListener('click', e => {
     case 'savereward': {
       const p = shopPerk(), what = val('rw-what'), cost = Math.max(20, +val('rw-cost') || p.cost);
       if (!what) return toast(`${ic('pin')} Escribí qué entregás`);
-      S.perkOver[p.id] = { what: esc(what), cost }; applyPerkOver(); save(); closeSheet(); refresh();
+      S.perkOver[p.id] = { what: esc(what), cost }; applyPerkOver();
+      notify('student', 'gift', `${p.n} cambió su beneficio`, `${p.what} · ${p.cost} pts`, ['perks', p.id]);
+      notify('admin', 'gift', 'Un comercio cambió su beneficio', `${p.n} · ${p.what} · ${p.cost} pts`, ['a_shops']);
+      save(); closeSheet(); refresh();
       return toast(`${ic('check')} Recompensa actualizada`);
     }
   }
@@ -429,11 +462,21 @@ addEventListener('storage', e => {
      lo que es de cada pantalla (rol, pestaña, búsqueda, paso del registro) no se pisa */
   const mine = { role: S.role, step: S.step, q: S.q, filter: S.filter, agDay: S.agDay, admTab: S.admTab, shTab: S.shTab, impTab: S.impTab };
   try { S = { ...DEFAULT, ...JSON.parse(e.newValue), ...mine }; } catch { return; }
-  applyCreated(); applyPerkOver(); applyUni();
+  applyCreated(); applyShops(); applyPerkOver(); applyUni();
   /* se vuelve a dibujar la pantalla de abajo (las hojas abiertas quedan como están);
      la pausa no, porque tiene un temporizador corriendo */
   cancelAnimationFrame(syncT);
-  syncT = requestAnimationFrame(() => { if (current.name && current.name !== 'pause') refresh(); });
+  syncT = requestAnimationFrame(() => {
+    if (current.name && current.name !== 'pause') {
+      const code = document.getElementById('sh-code'), typed = code?.value, focused = code && code === document.activeElement;   /* un código a medio escribir no se pierde */
+      refresh();
+      const again = document.getElementById('sh-code');
+      if (again && typed) { again.value = typed; if (focused) again.focus(); }
+    }
+    /* el estudiante tiene el código en pantalla y el comercio lo acaba de validar */
+    if (openRedeem && sheetOpen() && document.querySelector('[data-waiting]') && S.validated.includes(S.codes[openRedeem])) redeemSheet(openRedeem);
+    paintBadges(); announce();
+  });
 });
 /* el marco de la PC cambia entre Administrador y Comercio sin recargar */
 addEventListener('message', e => {

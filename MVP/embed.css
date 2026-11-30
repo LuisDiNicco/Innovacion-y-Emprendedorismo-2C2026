@@ -3,7 +3,6 @@
 html,body{height:100%;margin:0;overflow:hidden;background:var(--paper)}
 body.embed{background:var(--paper)}
 body.embed .screen{width:100%;height:100%;border-radius:0}
-body.embed:not([data-role="student"]) .push{display:none}
 
 /* ---------- PC: administrador y comercio ----------
    Escritorio: barra lateral + barra superior + una columna de contenido centrada.
@@ -110,3 +109,13 @@ body.embed[data-role="student"] .statusbar.ios{height:54px;padding:0;align-items
 .statusbar.ios .sb-sig{width:18px;height:12px}
 .statusbar.ios .sb-wifi{width:16px;height:12px}
 .statusbar.ios .sb-bat{width:27px;height:13px}
+
+
+/* ---------- avisos en la PC: arriba a la derecha, campanita y pendientes en la barra lateral ---------- */
+body:is([data-role="admin"],[data-role="shop"]) .push{left:auto;right:18px;top:62px;width:350px;transform:translateX(calc(100% + 40px))}
+body:is([data-role="admin"],[data-role="shop"]) .push.on{transform:none}
+.pc-bell{position:relative;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;color:var(--ink-2);transition:background .2s}
+.pc-bell:hover{background:var(--paper-2)}
+.pc-bell .ic{width:19px;height:19px}
+.pc-bell[data-n]::after{content:attr(data-n);position:absolute;right:-3px;top:-3px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:var(--tomato);color:#FFFCEF;font-size:10.5px;font-weight:700;line-height:17px;text-align:center}
+body:is([data-role="admin"],[data-role="shop"]) .tabbar button[data-n]::after{content:attr(data-n);margin-left:auto;min-width:21px;height:21px;padding:0 6px;border-radius:11px;background:var(--sun);color:#0D2B1B;font-size:12px;font-weight:700;line-height:21px;text-align:center}

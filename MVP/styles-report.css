@@ -455,3 +455,15 @@
   .fx-card h3{font-size:clamp(17px,2.6vh,23px)}
   .fx-ods{padding:calc(var(--pad) - 4px) calc(var(--pad) + 2px)}
 }
+
+/* ---------- calculadora de tres variables (universidad, comercios, patrocinios) ---------- */
+.sl-ods.three{grid-template-columns:repeat(3,1fr)}
+.cx{padding:8px 0 6px;border-bottom:1px solid #F3F1E622}
+.cx-h,.cx-f{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.cx-h span{font-size:12.5px;color:#F3F1E6cc}
+.cx-h b{margin-right:7px;font-size:14px;font-weight:700;color:#FFFCEF}
+.cx-h output{font-family:var(--f-display);font-size:24px;line-height:1}
+.cx-f{font-size:12px;color:#F3F1E6cc}
+.cx-f b{font-family:var(--f-mono);font-weight:500;color:#FFFCEF}
+.ss-calc .cx input[type=range]{height:20px;margin:2px 0 0}
+.ss-calc>p{color:#F3F1E6cc}

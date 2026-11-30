@@ -171,7 +171,9 @@ body{
 .pad{padding:0 22px}
 
 /* revelado escalonado */
-[data-r]{opacity:0;transform:translateY(18px);animation:rise .7s var(--out) forwards;animation-delay:calc(var(--i,0) * 60ms + 40ms)}
+/* (backwards y no forwards: al terminar, la tarjeta sale de su capa de animación y el texto queda nítido) */
+[data-r]{animation:reveal .7s var(--out) backwards;animation-delay:calc(var(--i,0) * 60ms + 40ms)}
+@keyframes reveal{from{opacity:0;transform:translateY(18px)}}
 @keyframes rise{to{opacity:1;transform:none}}
 .view.still [data-r],.view.still .pop,.view.still .grow{animation:none;opacity:1;transform:none}
 .view.still .draw{animation:none;stroke-dashoffset:0}
@@ -351,8 +353,8 @@ body{
 .page-h{padding:0 22px}
 .page-h h1{font-size:50px;margin-top:10px}
 .page-h p{color:var(--ink-2);margin-top:8px;font-size:15px;line-height:1.4}
-.filters{display:flex;gap:8px;overflow-x:auto;padding:18px 22px 20px;scrollbar-width:none}
-.filters::-webkit-scrollbar{display:none}
+/* en varias filas: con mouse no se puede deslizar una fila cortada */
+.filters{display:flex;flex-wrap:wrap;gap:8px;padding:18px 22px 20px}
 .filters .chip{flex:none;font-size:14px;padding:8px 13px}
 .filters .chip .ic{width:16px;height:16px}
 .empty{padding:30px 22px;text-align:center;color:var(--ink-3)}

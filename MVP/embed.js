@@ -26,8 +26,10 @@
     const w = who(), live = S.role !== 'shop' || shopLive(shopPerk());
     top.innerHTML = T(`<span class="pc-org"><i></i>${esc(w.org)}</span>
       <span class="pc-date mono">${todayLbl()}</span>
+      <button type="button" class="pc-bell" data-bell aria-label="Avisos">${ic('bell')}</button>
       <span class="pc-me"><b>${esc(w.ini)}</b></span>`);
     foot.innerHTML = T(`<span class="av">${esc(w.ini)}</span><span><b>${esc(w.name)}</b><small>${w.sub}${S.role === 'shop' ? (live ? ' · activo' : ' · pausado') : ''}</small></span>`);
+    paintBadges();
     foot.title = S.role === 'admin' ? 'Editar perfil' : 'Ver mis métricas';
   }
 

@@ -1,0 +1,94 @@
+/* ---------- lista desplegable (lista.js) ---------- */
+.ls{position:relative;display:block;min-width:0}
+.ls-n{position:absolute!important;inset:auto 0 0 0;width:100%!important;height:1px!important;min-height:0!important;padding:0!important;border:0!important;opacity:0;pointer-events:none}
+.ls-b{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-width:0;min-height:48px;padding:0 12px 0 14px;border-radius:14px;border:1.5px solid var(--line);background:#FBF7EE;font-size:16px;color:var(--ink);text-align:left;transition:border-color .2s,background .25s,color .25s,box-shadow .2s}
+.ls-b>span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ls-b>svg{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .35s var(--spring)}
+.ls-b:hover{border-color:var(--unlam)}
+.ls-b:focus-visible,.ls.open .ls-b{outline:0;border-color:var(--unlam);box-shadow:0 0 0 3px color-mix(in srgb,var(--unlam) 20%,transparent)}
+.ls.open{z-index:60}
+.ls.open .ls-b>svg{transform:rotate(180deg)}
+.ls-m{position:absolute;z-index:60;left:0;top:calc(100% + 8px);display:none;min-width:100%;width:max-content;max-width:min(340px,84vw);max-height:min(330px,56vh);overflow-y:auto;padding:7px;border-radius:18px;background:#FBFAF4;border:1px solid var(--line);box-shadow:0 22px 44px -18px #0D2B1B66;scrollbar-width:thin;scrollbar-color:var(--paper-3) transparent;transform-origin:top}
+.ls.open .ls-m{display:block;animation:lsIn .28s var(--out)}
+.ls.up .ls-m{top:auto;bottom:calc(100% + 8px);transform-origin:bottom}
+@keyframes lsIn{from{opacity:0;transform:translateY(-6px) scale(.97)}}
+.ls.up.open .ls-m{animation-name:lsUp}
+@keyframes lsUp{from{opacity:0;transform:translateY(6px) scale(.97)}}
+.ls-o{display:flex;align-items:center;justify-content:space-between;gap:18px;min-height:42px;padding:8px 12px;border-radius:12px;font-size:15px;font-weight:500;line-height:1.25;color:var(--ink);cursor:pointer}
+.ls-o>.ic{flex:none;width:17px;height:17px;color:var(--unlam);stroke-width:2.4;visibility:hidden}
+.ls-o.at{background:var(--paper-2)}
+.ls-o[aria-selected="true"]{font-weight:700;color:var(--unlam-d)}
+.ls-o[aria-selected="true"]>.ic{visibility:visible}
+/* las dos últimas columnas abren hacia la izquierda, para no salirse */
+.fsel>.ls:nth-child(n+3) .ls-m{left:auto;right:0}
+.two>label:last-child .ls-m{left:auto;right:0}
+/* como filtro */
+.fsel .ls-b{min-height:38px;padding:0 10px 0 15px;border-radius:99px;background:#FBFAF4;font-size:13.5px;font-weight:600}
+.fsel .ls-b>svg{width:16px;height:16px}
+.fsel .ls.on .ls-b{background:var(--unlam);border-color:var(--unlam);color:var(--paper)}
+.fsel .ls-o{min-height:38px;font-size:14px}
+@media (prefers-reduced-motion:reduce){.ls-m{animation:none!important}}
+
+/* =========================================================
+   PANTALLA COMPLETA DE LA PC
+   La letra y las piezas miden lo mismo que en la vista reducida: acá no se agranda nada.
+   El ancho de más se usa para ver más cosas a la vez, con aire entre los bloques.
+   ========================================================= */
+body:is([data-role="admin"],[data-role="shop"]) .sheet{scrollbar-width:thin;scrollbar-color:var(--paper-3) transparent}
+@media (min-width:1000px){
+  body:is([data-role="admin"],[data-role="shop"]){--col:min(1480px,calc(100vw - var(--side) - 72px))}
+  body:is([data-role="admin"],[data-role="shop"]) .view{padding-top:22px}
+  body:is([data-role="admin"],[data-role="shop"]) .view .sec{margin-top:20px}
+  body:is([data-role="admin"],[data-role="shop"]) .seg>div{max-width:440px}
+
+  /* listas: tantas columnas como entren cómodas */
+  body:is([data-role="admin"],[data-role="shop"]) .view :is(.ag-list,.usr-list,.shop-list,.sh-list){grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:16px;align-items:stretch}
+  body:is([data-role="admin"],[data-role="shop"]) .view .prop-list{grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:18px}
+
+  /* bloques lado a lado */
+  .duo-w{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+  .duo-w>*{min-width:0}
+  .duo-w>.sec+.sec{padding-left:0}
+  .duo-w>.pad,.duo-w>.sec>.pad{padding-right:22px}
+  .duo-w.same,.duo-w.top-w{align-items:stretch}
+  .duo-w.same :is(.propose,.shop-val),.duo-w.top-w :is(.me-card,.trio>div){height:100%}
+  .duo-w.top-w{grid-template-columns:5fr 7fr}
+  .duo-w.main-w{grid-template-columns:8fr 5fr;align-items:stretch}
+  .duo-w.main-w .dcard{height:100%}
+  body:is([data-role="admin"],[data-role="shop"]) .view .duo-w :is(.ag-list,.sh-list){grid-template-columns:minmax(0,1fr)}
+
+  /* tableros: 12 columnas, con filas de distinto ritmo */
+  .kx-grid.five{grid-template-columns:repeat(5,minmax(0,1fr));gap:16px}
+  .kx-grid.five .km:nth-child(n){grid-column:auto}
+  .kx-grid.seven{gap:16px}
+  .dgrid{grid-template-columns:repeat(12,minmax(0,1fr));gap:20px}
+  .dgrid>*{grid-column:span 6}
+  .dgrid>.full{grid-column:1/-1}
+  .dgrid>.w8{grid-column:span 8}
+  .dgrid>.w7{grid-column:span 7}
+  .dgrid>.w5{grid-column:span 5}
+  .dgrid>.w4{grid-column:span 4}
+  .dcard{display:flex;flex-direction:column;padding:22px 24px}
+  .dcard-h{gap:20px}
+  .dcard>.hb,.dcard>.fn{flex:1;justify-content:space-evenly}
+  .dcard>.lr{flex:1;align-content:space-evenly}
+  .dcard>.bn{flex:1;align-content:space-evenly}
+  .dcard .inv{flex:1;display:flex;flex-direction:column;justify-content:space-evenly}
+  .lc{height:212px!important}
+  .tips2{grid-template-columns:1fr 1fr;gap:20px}
+  .hb-row{gap:16px}
+  .lr-row,.dp .lr-row,.ty2 .lr-row{gap:16px}
+  /* el mapa ocupa todo el alto de su tarjeta */
+  .dcard>.hm{flex:1;grid-template-rows:auto repeat(7,minmax(27px,1fr))}
+  .dcard>.hm i{align-self:stretch;height:auto}
+  .dgrid>.full .hm{grid-template-columns:52px repeat(var(--hc),minmax(0,1fr));gap:5px}
+  .mx{gap:5px}
+  /* en las tarjetas angostas, la aclaración va debajo del título */
+  .dgrid>.w4:not(:has(.dnote)) .dcard-h{flex-direction:column;align-items:flex-start;gap:6px}
+  .dgrid>.w4 .dcard-h small{max-width:none;text-align:left}
+}
+/* las siete métricas del comercio, en una sola fila cuando entran */
+@media (min-width:1400px){
+  .kx-grid.seven{grid-template-columns:repeat(7,minmax(0,1fr))}
+  .kx-grid.seven .km:nth-child(n){grid-column:auto}
+}

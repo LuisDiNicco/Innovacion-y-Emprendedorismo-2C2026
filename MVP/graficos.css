@@ -1,0 +1,221 @@
+/* Tableros de la PC (graficos.js). Usan las tarjetas, letras y tamaños que ya tiene la app (roles.css);
+   acá va solo lo que suman los gráficos nuevos.
+   --g es el color de los datos: dorado para el comercio, el de la universidad para el administrador. */
+#screen{--g:var(--unlam)}
+body[data-role="shop"] #screen{--g:#B8860B}
+/* al volver a dibujar una pantalla, el navegador no corre el scroll por su cuenta */
+body:is([data-role="admin"],[data-role="shop"]) .view{overflow-anchor:none}
+
+/* ---------- controles ---------- */
+.dbar{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.dseg{display:inline-flex;gap:3px;padding:3px;border-radius:13px;background:var(--paper-2)}
+.dseg button{min-height:32px;padding:0 12px;border-radius:10px;font-weight:600;font-size:13px;color:var(--ink-2);white-space:nowrap;transition:background .25s,color .25s}
+.dseg button:hover{color:var(--ink)}
+.dseg button.on{background:var(--unlam);color:var(--paper)}
+.fsel{display:grid;grid-template-columns:minmax(0,1.3fr) repeat(3,minmax(0,1fr));align-items:center;gap:8px}
+.fsel .link{justify-self:start}
+.fsel select{width:100%;min-width:0;height:36px;padding:0 24px 0 12px;border-radius:99px;border:1.5px solid var(--line);font:inherit;font-size:13px;font-weight:500;color:var(--ink);text-overflow:ellipsis;appearance:none;cursor:pointer;transition:background-color .25s,color .25s,border-color .25s;
+  background:linear-gradient(45deg,transparent 50%,currentColor 50%) calc(100% - 15px) 53%/4px 4px no-repeat,linear-gradient(135deg,currentColor 50%,transparent 50%) calc(100% - 11px) 53%/4px 4px no-repeat,#FBFAF4}
+.fsel select:hover{border-color:var(--unlam)}
+.fsel select.on{background-color:var(--unlam);border-color:var(--unlam);color:var(--paper)}
+.fsel option{color:#0D2B1B;background:#FBFAF4}
+:is(.dseg,.fsel,.lr,.kx-grid) :is(button,select):focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+
+/* ---------- indicadores: eligen qué muestra el gráfico ---------- */
+.kx-grid.five{grid-template-columns:repeat(6,minmax(0,1fr))}
+.kx-grid.five .km{grid-column:span 2}
+.kx-grid.five .km:nth-child(n+4){grid-column:span 3}
+.kx-grid.seven{grid-template-columns:repeat(12,minmax(0,1fr))}
+.kx-grid.seven .km{grid-column:span 4}
+.kx-grid.seven .km:nth-child(n+4){grid-column:span 3}
+.me-card.admin small{display:block}
+.km{position:relative;overflow:hidden;align-items:flex-start;text-align:left;transition:transform .4s var(--spring),background .3s,color .3s}
+.km:hover{transform:translateY(-3px)}
+.km>*{position:relative}
+.km.on{background:var(--unlam-d);border-color:var(--unlam-d)}
+.km.on::before{content:"";position:absolute;inset:0;color:#F3F1E61a;background-image:radial-gradient(currentColor 1.1px,transparent 1.5px);background-size:7px 7px}
+.km.on .kx-l{color:#F3F1E6}
+.km.on>b{color:var(--sun)}
+.km>.dlt{margin-top:4px}
+
+/* ---------- grilla de tarjetas ---------- */
+.dgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.dcard{min-width:0}
+.dcard-h .dseg,.dcard-h .link{flex:none}
+.dcard-h b .dlt{vertical-align:middle;margin-left:6px;font-family:var(--f-body)}
+.dnote{margin:-4px 0 12px;font-size:12px;line-height:1.35;color:var(--ink-3)}
+.lc+.dnote{margin:8px 0 2px}
+.dcard.sun{display:flex;flex-direction:column;background:var(--sun);border-color:var(--sun);color:#0D2B1B}
+.dcard.sun>.mono{font-size:10px}
+.dcard.sun .hero{margin-top:6px;font-family:var(--f-display);font-weight:400;font-size:46px;line-height:1}
+.dcard.sun p{margin:4px 0 14px;font-size:12.5px;font-weight:500;line-height:1.35}
+.duo2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px;padding:12px 0 4px;border-top:1.5px dashed #0D2B1B2E}
+.dcard.sun .duo2{margin-top:auto;border-color:#0D2B1B59}
+.inv{margin:12px 0 14px}
+.inv div{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-top:1px solid #0D2B1B26;font-size:13.5px}
+.inv div:first-child{border-top:0}
+.inv dd{margin:0;font-weight:700}
+.duo2 b{margin-right:6px;font-family:var(--f-display);font-weight:400;font-size:22px;line-height:1.1}
+.duo2 span:not(.dlt){display:block;margin-top:2px;font-size:12px;line-height:1.3}
+.tips2{display:grid;gap:12px}
+@container (min-width:800px){
+  .dgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .dgrid>.full{grid-column:1/-1}
+  .tips2{grid-template-columns:1fr 1fr}
+  .kx-grid.five{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .kx-grid.five .km:nth-child(n){grid-column:auto}
+}
+
+/* ---------- gráficos ---------- */
+.lc svg{display:block;overflow:visible}
+.lc .gl{stroke:#0D2B1B14}.lc .base{stroke:#0D2B1B2E}
+.lc .ax{font-family:var(--f-mono);font-size:11px;fill:var(--ink-3)}
+.lc .pk{font-family:var(--f-body);font-size:12.5px;font-weight:700;fill:var(--ink);paint-order:stroke;stroke:#FBFAF4;stroke-width:4px}
+.lc .pk.big{font-family:var(--f-display);font-weight:400;font-size:21px}
+.lc .ln{fill:none;stroke:var(--g);stroke-width:2.25;stroke-linejoin:round;stroke-linecap:round}
+.lc .lp{fill:none;stroke:#A3AEA0;stroke-width:1.75;stroke-linejoin:round}
+.lc .fa{fill:var(--g);opacity:.1}
+.lc .pkg circle,.lc .hdot{fill:var(--g);stroke:#FBFAF4;stroke-width:2}
+.lc .cross{stroke:#0D2B1B40}
+.lc .hit :is(.cross,.hdot){opacity:0}
+.lc .hit:hover :is(.cross,.hdot){opacity:1}
+.lc .cb path{fill:color-mix(in srgb,var(--g) 38%,#E3EADC);transition:fill .25s}
+.lc .cb:hover path{fill:color-mix(in srgb,var(--g) 65%,#E3EADC)}
+.lc .cb.now path,.lc .cb.now:hover path{fill:var(--g)}
+.lc .cb.cur path{fill:color-mix(in srgb,var(--g) 14%,#FBFAF4);stroke:var(--g);stroke-width:1.5;stroke-dasharray:4 4}
+.lgd{display:flex;flex-wrap:wrap;gap:4px 16px;margin:8px 0 2px;font-size:12px;color:var(--ink-3)}
+.lgd span{display:flex;align-items:center;gap:7px}
+.lgd i{width:16px;height:2px;border-radius:2px;background:var(--g)}
+.lgd i.pv{background:#A3AEA0}
+.lgd i.bx{height:8px;border-radius:99px}
+.lgd i.tk{width:2px;height:13px;background:var(--ink)}
+.chart-tip{white-space:pre-line;line-height:1.4;max-width:230px}
+
+/* animaciones de entrada de los gráficos */
+.lc.grow .cb path{animation:colUp .8s var(--out) backwards;animation-delay:calc(var(--i) * 45ms + .15s)}
+.lc.grow text.pk{animation:fadeUp .5s var(--out) backwards;animation-delay:calc(var(--i,12) * 45ms + .55s)}
+.lc.grow .ln{stroke-dasharray:1;animation:drawLine 1.3s var(--out) backwards .15s}
+.lc.grow .fa{animation:fadeArea .9s ease backwards .7s}
+.lc.grow .pkg{animation:fadeUp .5s var(--out) backwards 1.1s}
+@keyframes colUp{from{transform:scaleY(0)}}
+@keyframes drawLine{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes fadeArea{from{opacity:0}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}}
+.view:not(.still) :is(.lr em,.hb em,.fn-bar i,.bn em){transform-origin:left;animation:barIn .9s var(--out) backwards;animation-delay:calc(var(--i,0) * 60ms + .45s)}
+@keyframes barIn{from{transform:scaleX(0)}}
+@media (prefers-reduced-motion:reduce){.lc *,.lr em,.hb em,.fn-bar i,.bn em{animation:none!important}}
+
+/* ---------- filas con barra ---------- */
+.hb-row i,.lr i,.bn i{position:relative;display:block;height:8px;border-radius:99px;background:#E4E9DC}
+.hb-row em,.lr i em,.bn em{display:block;height:100%;border-radius:99px;background:var(--g)}
+.hb-row{grid-template-columns:minmax(0,1fr) 1.15fr 44px;min-height:24px}
+.fn-row .fn-bar i,.fn-row:nth-child(n) .fn-bar i{background:var(--g)}
+.lr{display:grid;gap:1px;margin:0 -8px}
+.lr-row{display:grid;grid-template-columns:minmax(0,1fr) 1.3fr 44px;gap:10px;align-items:center;width:100%;min-height:36px;padding:4px 8px;border-radius:11px;font-size:13px;text-align:left;transition:background .25s,opacity .25s}
+button.lr-row:hover{background:var(--paper-2)}
+.lr-row.on{background:var(--mint)}
+.lr-row.dim{opacity:.5}
+.lr-row.dim:hover{opacity:1}
+.lr .nm{min-width:0;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lr b,.bn b{text-align:right;font-size:13px;font-weight:700;color:var(--ink)}
+.lr .few{grid-column:span 2;font-style:normal;font-size:12px;color:var(--ink-3)}
+.lr .dlt{justify-self:end}
+.dp .lr-row{grid-template-columns:minmax(0,.9fr) 1.3fr 40px 92px 66px;min-height:42px}
+.dp .few{grid-column:span 4}
+.ty2 .lr-row{grid-template-columns:30px minmax(0,.9fr) 1.3fr 44px 66px;min-height:42px}
+.ty2 .few{grid-column:span 3}
+.ty2 i em{background:var(--c)}
+.tyi{position:relative;display:grid;place-items:center;width:30px;height:30px;border-radius:10px;overflow:hidden;background:var(--c);color:var(--paper)}
+.tyi::after{content:"";position:absolute;inset:0;background-image:radial-gradient(#F3F1E633 1px,transparent 1.4px);background-size:6px 6px}
+.tyi .ic{width:17px;height:17px}
+.sk{overflow:visible}
+.sk path{fill:none;stroke:var(--g);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.sk circle{fill:var(--g);stroke:#FBFAF4;stroke-width:2}
+.bn{display:grid;gap:16px;margin:4px 0 12px}
+.bn>div{display:grid;grid-template-columns:minmax(0,1fr) 1.15fr 46px;gap:10px;align-items:center;font-size:12.5px}
+.bn u{position:absolute;top:-4px;width:2px;height:16px;margin-left:-1px;border-radius:2px;background:var(--ink);box-shadow:0 0 0 2px #FBFAF4}
+
+/* ---------- mapas de calor ---------- */
+.hm i,.mx i{background:color-mix(in srgb,var(--g) var(--a),#F4EEDC)}
+body[data-role="admin"] :is(.hm,.mx) i{background:color-mix(in srgb,var(--g) var(--a),#F1F0E2)}
+.hm-legend i,body[data-role="admin"] .hm-legend i{background:linear-gradient(90deg,color-mix(in srgb,var(--g) 8%,#F1F0E2),var(--g))}
+.mx{display:grid;grid-template-columns:minmax(86px,.9fr) repeat(var(--n),minmax(0,1fr));gap:3px;align-items:center;font-size:12.5px}
+.mx .hm-x{min-width:0;padding-bottom:4px;text-align:center;font-size:11.5px;line-height:1.15;color:var(--ink-3)}
+.mx i{display:grid;place-items:center;height:30px;border-radius:7px;font-style:normal;font-size:12.5px;font-weight:600;color:var(--ink)}
+.mx i.deep{color:#FFFCEF}
+.mx i:hover{outline:2px solid #0D2B1B66;outline-offset:-1px}
+
+/* ---------- barra superior: campanita, cuenta y expandir ---------- */
+.pc-org{margin-right:auto}
+.pc-full{flex:none;display:grid;place-items:center;width:34px;height:34px;margin:0 -6px 0 -8px;border-radius:50%;color:var(--ink-2);transition:background .2s}
+.pc-full:hover{background:var(--paper-2)}
+.pc-full .ic{width:18px;height:18px}
+
+/* ---------- pantalla completa: mismos tamaños y proporciones, con dos columnas de tarjetas ----------
+   El tamaño de lectura lo da la página de la demo, que agranda todo por igual (--fz en shell.css). */
+@media (min-width:1000px){
+  body:is([data-role="admin"],[data-role="shop"]){--col:1060px}
+  body:is([data-role="admin"],[data-role="shop"]) .view :is(.ag-list,.prop-list,.usr-list,.shop-list,.sh-list){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+  body:is([data-role="admin"],[data-role="shop"]) .view :is(.ag-list,.prop-list)>.ag-empty{grid-column:1/-1}
+  body:is([data-role="admin"],[data-role="shop"]) .view :is(.shopc,.prop){height:100%}
+  body:is([data-role="admin"],[data-role="shop"]) .view :is(.shopc,.prop)>.prop-act{margin-top:auto}
+}
+
+/* ---------- tamaños de la PC: títulos más contenidos, texto cómodo y más aire ---------- */
+body:is([data-role="admin"],[data-role="shop"]) .page-h h1{font-size:42px}
+body:is([data-role="admin"],[data-role="shop"]) .sec-h h2{font-size:22px}
+body:is([data-role="admin"],[data-role="shop"]) .trio b{font-size:27px}
+body:is([data-role="admin"],[data-role="shop"]) .trio div{padding:15px 10px}
+body:is([data-role="admin"],[data-role="shop"]) .me-card b{font-size:20px}
+body:is([data-role="admin"],[data-role="shop"]) .view small{line-height:1.4}
+body:is([data-role="admin"],[data-role="shop"]) .prop{gap:9px;padding:18px}
+body:is([data-role="admin"],[data-role="shop"]) .shopc{gap:13px;padding:18px}
+body:is([data-role="admin"],[data-role="shop"]) :is(.prop-list,.shop-list,.usr-list,.ag-list){gap:14px}
+body:is([data-role="admin"],[data-role="shop"]) .view .btn.sm{height:42px;font-size:14px}
+body:is([data-role="admin"],[data-role="shop"]) .sheet h2{font-size:26px}
+body:is([data-role="admin"],[data-role="shop"]) .shop-val .mono{font-size:12px}
+.kx{padding:16px}
+.kx-l{font-size:13px}
+.kx>b{font-size:28px}
+.kx-grid{gap:12px}
+.dcard{padding:20px}
+.dcard-h{margin-bottom:16px}
+.dcard-h b{font-size:24px}
+.dcard-h small{max-width:30ch;font-size:13px}
+.dnote{font-size:13px}
+.dgrid{gap:16px}
+.dcard.sun .hero{font-size:40px}
+.dcard.sun p,.duo2 span:not(.dlt),.lgd{font-size:13px}
+.hb{gap:12px}
+.hb-row,.fn-row,.bn>div,.lr-row{font-size:13.5px}
+.lr b,.bn b{font-size:13.5px}
+.lc .ax{font-size:12px}
+.lc .pk{font-size:13px}
+.hm{grid-template-columns:44px repeat(var(--hc),minmax(0,1fr))}
+.hm i{height:24px}
+.mx{font-size:13.5px}
+.mx .hm-x{font-size:12.5px}
+.mx i{height:34px;font-size:13.5px}
+
+/* ---------- ficha de la actividad, códigos y perfil ---------- */
+.ainfo{display:grid;grid-template-columns:1fr 1fr;gap:10px 18px;margin:4px 0 2px;padding:12px 0;border-block:1.5px dashed var(--line)}
+.ainfo div{min-width:0}
+.ainfo dt{font-size:12px;color:var(--ink-3)}
+.ainfo dd{margin:1px 0 0;font-size:13.5px;line-height:1.35;color:var(--ink)}
+.form .hint{font-size:12.5px;color:var(--ink-3)}
+.form input:disabled{opacity:.65}
+.form :is(input,textarea).err{border-color:var(--tomato);background:#FDF0EC}
+.form .q>.mono:only-child{padding-top:6px}
+.acode{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:14px;padding:13px 16px;border-radius:18px;background:var(--ink);color:#FBFAF4}
+.acode b{display:block;font-size:14.5px;font-weight:600}
+.acode small{font-size:12.5px;color:#FBFAF4c4}
+.acode strong{font-family:var(--f-mono);font-weight:500;font-size:27px;letter-spacing:.12em;color:var(--sun)}
+body:is([data-role="admin"],[data-role="shop"]) .sv-row{max-width:420px}
+/* tarjetas de actividad de la PC */
+body:is([data-role="admin"],[data-role="shop"]) .ag-item{grid-template-columns:74px minmax(0,1fr) 44px;gap:12px}
+body:is([data-role="admin"],[data-role="shop"]) .ag-item.wide{grid-template-columns:74px minmax(0,1fr)}
+body:is([data-role="admin"],[data-role="shop"]) .ag-when span{white-space:nowrap}
+.ag-body small .ic{flex:none}
+/* los nombres largos bajan de renglón, no se cortan */
+.hb-row span{white-space:normal!important;line-height:1.25}
+.usr small{display:block}

@@ -111,6 +111,9 @@ body.embed[data-role="student"] .statusbar.ios{height:54px;padding:0;align-items
 .statusbar.ios .sb-bat{width:27px;height:13px}
 
 
+/* hasta el primer aviso, la notificación no se ve ni se anima (showPush le pone «ready») */
+.push:not(.ready){visibility:hidden;transition:none}
+
 /* ---------- avisos en la PC: arriba a la derecha, campanita y pendientes en la barra lateral ---------- */
 body:is([data-role="admin"],[data-role="shop"]) .push{left:auto;right:18px;top:62px;width:350px;transform:translateX(calc(100% + 40px))}
 body:is([data-role="admin"],[data-role="shop"]) .push.on{transform:none}
@@ -119,3 +122,10 @@ body:is([data-role="admin"],[data-role="shop"]) .push.on{transform:none}
 .pc-bell .ic{width:19px;height:19px}
 .pc-bell[data-n]::after{content:attr(data-n);position:absolute;right:-3px;top:-3px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:var(--tomato);color:#FFFCEF;font-size:10.5px;font-weight:700;line-height:17px;text-align:center}
 body:is([data-role="admin"],[data-role="shop"]) .tabbar button[data-n]::after{content:attr(data-n);margin-left:auto;min-width:21px;height:21px;padding:0 6px;border-radius:11px;background:var(--sun);color:#0D2B1B;font-size:12px;font-weight:700;line-height:21px;text-align:center}
+
+/* el marco no se desplaza nunca: solo se mueven la pantalla, las hojas y las listas */
+body.embed .screen{overflow:clip}
+body.embed[data-role="student"] .sheet{scrollbar-width:none}
+
+/* en el mapa del inicio, el nombre del campus va arriba: abajo tapa un pin */
+.map.campus .map-l{top:6px;bottom:auto}

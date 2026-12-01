@@ -230,12 +230,12 @@ const DEFAULT = { uni: 'unlam', earned: 340, agDay: null, onboarded: false, name
                   met: 0, perks: [], q: '', impTab: 'yo', codes: {},
                   role: 'student', validated: [], suggested: [{ id: 'g1', name: 'Kiosco Don Pepe', where: 'Rosas 3050 · San Justo', by: 'Pilar V. · Derecho', status: 'new' }], deleted: [], shopStatus: { 'Bicicletería La Rueda': 'pending' }, userState: {}, track: {}, perkOver: {}, admTab: 'pend', shTab: 'mine',
                   proposals: [
-                    { id: 'p1', uid: 'u1', from: 'student', by: 'Mica B. · Humanidades', title: 'Torneo de ajedrez en el hall', type: 'pares', day: 21, time: '16:00', place: 'Hall del Edificio de Ingeniería', text: 'Partidas rápidas de 10 minutos, abiertas a todas las carreras. Se arman parejas al llegar.', status: 'pending' },
-                    { id: 'p2', from: 'shop', by: 'Café de la Puerta 1', title: 'Desayuno saludable antes del parcial', type: 'desc', day: 20, time: '08:30', place: 'Frente a la Puerta 1', text: 'Un desayuno corto y sin pantallas antes de rendir. Cada estudiante trae su taza.', sponsorTxt: 'Pone el café y las frutas.', status: 'pending' },
-                    { id: 'p3', uid: 'u2', from: 'student', by: 'Tomás R. · Informática', title: 'Caminata de laboratorio a laboratorio', type: 'cam', day: 19, time: '17:30', place: 'Salida Puerta 2', text: 'Quince minutos caminando entre clases de la tarde. Ideal para despejarse.', status: 'pending' },
-                  ], adminName: 'Caro Benítez', adminOrg: 'Bienestar Estudiantil UNLaM', created: [], newShops: [],
+                    { id: 'p1', uid: 'u1', from: 'student', by: 'Mica B. · Humanidades', title: 'Torneo de ajedrez en el hall', type: 'pares', day: 21, time: '16:00', place: 'Hall del Edificio de Ingeniería', text: 'Partidas rápidas de 10 minutos, abiertas a todas las carreras. Se arman parejas al llegar.', mins: 60, cap: 16, org: 'Mica B., de Humanidades', bring: ['Tu tablero, si tenés'], social: 'Conocés a tus rivales de otras carreras.', yieldN: '8', yieldT: 'partidas en simultáneo, sin pantallas.', support: 'Biblioteca, que presta los tableros', status: 'pending' },
+                    { id: 'p2', from: 'shop', by: 'Café de la Puerta 1', title: 'Desayuno saludable antes del parcial', type: 'desc', day: 20, time: '08:30', place: 'Frente a la Puerta 1', text: 'Un desayuno corto y sin pantallas antes de rendir. Cada estudiante trae su taza.', sponsorTxt: 'Pone el café y las frutas.', mins: 30, cap: 25, org: 'Café de la Puerta 1', bring: ['Tu taza'], social: 'Arrancás el día del parcial en compañía.', yieldN: '25', yieldT: 'desayunos sin vasos descartables.', support: 'Café de la Puerta 1', status: 'pending' },
+                    { id: 'p3', uid: 'u2', from: 'student', by: 'Tomás R. · Ingeniería', title: 'Caminata de laboratorio a laboratorio', type: 'cam', day: 19, time: '17:30', place: 'Salida Puerta 2', text: 'Quince minutos caminando entre clases de la tarde. Ideal para despejarse.', mins: 15, cap: 30, org: 'Tomás R., de Ingeniería', bring: ['Calzado cómodo'], social: 'Caminás con gente de otros laboratorios.', yieldN: '1', yieldT: 'km entre clase y clase.', support: 'No hacen falta', status: 'pending' },
+                  ], adminName: 'Caro Benítez', adminOrg: 'Bienestar Estudiantil UNLaM', created: [], newShops: [], shopOver: null, codeAt: {}, actCodes: {}, vals: [],
                   notes: [
-                    { id: 'n0', to: 'student', icon: 'huerta', title: 'Mañana 13:00 · Huerta del Dto. Ingeniería', text: 'Quedan 4 lugares y va Sofi, de Nutrición. Son 15 minutos.', target: ['detail', 'huerta'], ago: 'hoy', read: false },
+                    { id: 'n0', to: 'student', icon: 'huerta', title: 'Mañana 13:00 · Huerta del Dto. Ingeniería', text: 'Tenés tu lugar. Mostrá tu código cuando llegues.', target: ['detail', 'huerta'], ago: 'hoy', read: false },
                     { id: 'n1', to: 'admin', icon: 'pares', title: 'Nueva propuesta de estudiante', text: 'Mica B. · Torneo de ajedrez en el hall', target: ['a_acts', null, 'pend'], ago: 'hace 20 min', read: true },
                     { id: 'n2', to: 'admin', icon: 'shop', title: 'Nueva propuesta de comercio', text: 'Café de la Puerta 1 · Desayuno saludable antes del parcial', target: ['a_acts', null, 'pend'], ago: 'hace 1 h', read: true },
                     { id: 'n3', to: 'admin', icon: 'shop', title: 'Comercio sugerido', text: 'Kiosco Don Pepe · lo sugirió Pilar V.', target: ['a_shops'], ago: 'ayer', read: true },
@@ -251,6 +251,8 @@ const esc = t => String(t ?? '').replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': 
 const isAdmin = () => S.role === 'admin';
 const initials = n => String(n || '').trim().split(/\s+/).map(w => w[0] || '').join('').slice(0, 2).toUpperCase() || '··';
 /* actividades creadas por el administrador: se suman al listado de todos */
+/* aporte social e insumos: son datos de la ficha, se pueden editar como los demás */
+CH.forEach(c => { c.social ??= c.long ? 'Trabajás en equipo con gente de otras carreras.' : 'Compartís un rato con gente de otras carreras.'; c.support ??= c.org.includes('Municipio') ? 'Municipio de La Matanza' : 'UNLaM, con fondos de extensión'; });
 const CH0 = CH.map(c => ({ ...c }));
 function applyCreated() {
   CH.length = 0; CH0.forEach(c => CH.push({ ...c }));
@@ -385,7 +387,7 @@ function go(name, param = null, { back = false, still = false } = {}) {
       if (selected) b.setAttribute('aria-current', 'page');
       else b.removeAttribute('aria-current');
     });
-    $('#screen').classList.toggle('dark', name === 'welcome');
+    $('#screen').classList.toggle('dark', name === 'welcome' || name === 'pause');
     tabbar.classList.toggle('hide', hideNav);
     tabbar.inert = hideNav;
     if (moveFocus) view.focus({ preventScroll: true });
@@ -549,7 +551,7 @@ const VIEWS = {
         const today = n.dow === 'Hoy';
         return `<div class="sec pad" ${r(3)}><div class="next-card" style="--c:${TYPES[n.type].c}">
           <span class="nx-ic">${ic(n.type)}</span>
-          <button class="nx-b" data-go="detail" data-p="${n.id}"><span class="mono">Tu próxima actividad · ${n.dow} ${n.time}</span><b>${n.title}</b><small>${ic('pin')}${n.place.split(',')[0]}</small></button>
+          <button class="nx-b" data-go="detail" data-p="${n.id}"><span class="mono">Próxima · ${n.dow} ${n.time}</span><b>${n.title}</b><small>${ic('pin')}${n.place.split(',')[0]}</small></button>
           ${today ? `<button class="nx-go seal" data-seal="${n.id}">${ic('seal')}Sellar</button>` : `<button class="nx-go" data-cal="${n.id}">${ic('bell')}Recordar</button>`}
         </div><button class="link nx-all" data-tab="agenda">Ver mi agenda</button></div>`; })()}
       <div class="sec pad duo" ${r(3)}>
@@ -697,17 +699,17 @@ const VIEWS = {
       <div class="detail-body">
         ${c.sponsor && sponsorLive(c) ? sponsorCard(c, 4) : ''}
         <div class="going" ${r(4)}>${c.going ? `<span class="faces">${faces(Math.min(4, n))}${n > 4 ? `<span class="more">+${n - 4}</span>` : ''}</span>` : ''}
-          <p><b>Participantes (${n})</b> de ${c.cap} lugares.<br>${!n ? 'Todavía no se anotó nadie. ¡Podés arrancar vos!' : n === 1 && joined ? 'Sos la primera persona anotada.' : c.id === 'estudio' ? '3 cursan con vos Análisis II.' : 'Hay gente de ' + S.carrera + ' y de otras carreras.'}</p></div>
+          <p><b>Participantes (${n})</b> de ${c.cap} ${c.cap === 1 ? "lugar" : "lugares"}.<br>${!n ? 'Todavía no se anotó nadie. ¡Podés arrancar vos!' : n >= c.cap ? 'No quedan lugares.' : c.cap - n === 1 ? 'Queda 1 lugar.' : `Quedan ${c.cap - n} lugares.`}</p></div>
 
-        ${joined && !done ? `<div class="joined-row" ${r(5)}><button class="cal-btn" data-cal="${id}">${ic('bell')}Agregar a mi calendario</button><button class="link" data-unjoin="${id}">Ya no puedo ir</button></div>` : ''}
+        ${joined && !done && (S.role || 'student') === 'student' ? `<div ${r(5)}>${codeTag(id)}</div><div class="joined-row" ${r(5)}><button class="cal-btn" data-cal="${id}">${ic('bell')}Agregar a mi calendario</button><button class="link" data-unjoin="${id}">Ya no puedo ir</button></div>` : ''}
         <div class="sec" ${r(6)}><p>${c.text}</p></div>
-        <div class="sec" ${r(7)}><div class="eyebrow mono">Qué llevar</div><ul class="bring">${c.bring.map(b => `<li>${b}</li>`).join('')}</ul></div>
-        <div class="triple" ${r(8)}>
+        ${c.bring?.length ? `<div class="sec" ${r(7)}><div class="eyebrow mono">Qué llevar</div><ul class="bring">${c.bring.map(b => `<li>${b}</li>`).join('')}</ul></div>` : ''}
+        ${c.social || c.yieldN || c.support ? `<div class="triple" ${r(8)}>
           <div class="eyebrow mono">Lo que genera este desafío</div>
-          <div class="tri"><span class="tri-k">Social</span><p>Conocés a ${Math.max(2, Math.round(c.going / 4))} personas nuevas en promedio ${c.long ? 'y trabajás en equipo con gente de otras carreras.' : 'y cortás ' + c.mins + '′ la rutina.'}</p></div>
-          <div class="tri"><span class="tri-k">${['soli', 'pares', 'desc'].includes(c.type) ? 'Comunidad' : 'Ambiental'}</span><p><b>${c.yieldN}</b> ${c.yieldT}</p></div>
-          <div class="tri"><span class="tri-k">Lo hacen posible</span><p>Insumos y logística: ${c.org.includes('Municipio') ? 'Municipio de La Matanza' : 'UNLaM · fondos de extensión'}.</p></div>
-        </div>
+          ${c.social ? `<div class="tri"><span class="tri-k">Social</span><p>${c.social}</p></div>` : ''}
+          ${c.yieldN ? `<div class="tri"><span class="tri-k">${impactName(c.type)}</span><p><b>${c.yieldN}</b> ${c.yieldT}</p></div>` : ''}
+          ${c.support ? `<div class="tri"><span class="tri-k">Insumos</span><p>${c.support}</p></div>` : ''}
+        </div>` : ''}
       </div>
       <div class="cta-bar" ${r(9)}>${cta}</div>`;
   },
@@ -716,10 +718,8 @@ const VIEWS = {
     const im = impact(), lv = level(), tab = S.impTab === 'inst' ? 'inst' : 'yo';
     const seg = `<div class="seg pad" ${r(2)}><div><button class="${tab === 'yo' ? 'on' : ''}" data-imp="yo">Yo</button><button class="${tab === 'inst' ? 'on' : ''}" data-imp="inst">Mi facu</button></div></div>`;
     if (tab === 'inst') {
-      const weeks = [22, 27, 31, 26, 34, 37, 41], max = 50;
-      const depts = U().deps.filter(d => d !== 'Otra').slice(0, 5);
-      const vals = [412, 356, 228, 174, 114];
-      const mine = depts.indexOf(S.carrera);
+      const fs = facuStats(), weeks = fs.weeks, max = Math.max(...weeks) * 1.2;
+      const depts = [...fs.by].sort((x, y) => y.rate - x.rate), top = depts[0].rate;
       return `
       <div class="page-h">
         <div class="eyebrow mono" ${r(0)}>${U().short} · segundo cuatrimestre</div>
@@ -728,13 +728,13 @@ const VIEWS = {
       ${seg}
       <p class="inst-sub pad" ${r(3)}>Así viene participando toda la facu. Cada actividad que sellás suma acá.</p>
       <div class="sec pad facu-hero" ${r(3)}>
-        <div><b data-count="1284">0</b><span>estudiantes participaron este cuatri</span></div>
-        <div class="fh-row"><span><b>41%</b>de quienes tienen la app</span><span><b>26/30</b>actividades realizadas</span></div>
+        <div><b data-count="${fs.parts}">0</b><span>estudiantes participaron este cuatri</span></div>
+        <div class="fh-row"><span><b>${Math.round(fs.parts / fs.reg * 100)}%</b>de quienes tienen la app</span><span><b>26/30</b>actividades realizadas</span></div>
       </div>
       <div class="sec pad" ${r(4)}>
         <div class="panel">
           <span class="mono">Participación semanal (%)</span>
-          <div class="wbars">${weeks.map((v, i) => `<div class="wb${i === weeks.length - 1 ? ' now' : ''}"><i style="--h:${(v / max) * 100}%"></i><span>${v}</span><small>S${8 + i}</small></div>`).join('')}</div>
+          <div class="wbars">${weeks.map((v, i) => `<div class="wb${i === weeks.length - 1 ? ' now' : ''}"><i style="--h:${(v / max) * 100}%"></i><span>${v}</span><small>S${Math.max(1, SEMANA - 6 + i)}</small></div>`).join('')}</div>
         </div>
       </div>
       <div class="sec pad" ${r(5)}>
@@ -746,8 +746,8 @@ const VIEWS = {
       </div>
       <div class="sec pad" ${r(6)}>
         <div class="panel">
-          <span class="mono">Participación por carrera</span>
-          <div class="bars">${depts.map((n, i) => `<div class="bar${i === mine ? ' me' : ''}"><span>${n}${i === mine ? ' · vos' : ''}</span><span class="t"><i data-pct="${vals[i] / 412}"></i></span><span class="v">${vals[i]}</span></div>`).join('')}</div>
+          <span class="mono">Participación por departamento (%)</span>
+          <div class="bars">${depts.map(d => `<div class="bar${d.name === S.carrera ? ' me' : ''}"><span>${d.name}${d.name === S.carrera ? ' · vos' : ''}</span><span class="t"><i data-pct="${d.rate / top}"></i></span><span class="v">${Math.round(d.rate * 100)}</span></div>`).join('')}</div>
         </div>
       </div>
       <div class="sec stats">
@@ -756,9 +756,7 @@ const VIEWS = {
         <div class="stat" style="--c:#8B5E34" ${r(9)}>${ic('comp')}<b>210<small> kg</small></b><span>de orgánicos compostados</span></div>
         <div class="stat" style="--c:var(--sun)" ${r(10)}>${ic('gift')}<b>214</b><span>canjes en comercios del barrio</span></div>
       </div>
-      <div class="sec pad" ${r(11)}>
-        <div class="privacy">${ic('check')}<p><b>Datos agregados y anónimos.</b> Bienestar Estudiantil ve esta misma información para planificar actividades: nunca nombres ni cómo se siente cada estudiante.</p></div>
-      </div>`;
+`;
     }
     const completed = HISTORY.length + S.done.length;
     const pct = Math.round(lv.pct * 100);
@@ -871,7 +869,7 @@ const VIEWS = {
         <div class="ht halftone"></div>
         <div class="r">
           <div class="photo">${S.name.slice(0, 2)}</div>
-          <dl><dt>Titular</dt><dd>${S.name}</dd><dt>Carrera</dt><dd>${S.carrera === 'Ingeniería' ? 'Ing. en Informática' : S.carrera}</dd><dt>Nivel</dt><dd>${level().name} · ${S.points} pts</dd></dl>
+          <dl><dt>Titular</dt><dd>${S.name}</dd><dt>Carrera</dt><dd>${S.carrera}</dd><dt>Nivel</dt><dd>${level().name} · ${S.points} pts</dd></dl>
         </div>
         <div class="mrz">DBU&lt;UNLAM&lt;&lt;${S.name.toUpperCase()}&lt;&lt;&lt;&lt;2C2026&lt;&lt;${String(S.points).padStart(5, '0')}&lt;&lt;&lt;</div>
       </div>
@@ -1017,6 +1015,12 @@ function garden() {
 
 /* ---------- post-render: contadores, barras, push ---------- */
 let pushShown = false, pauseTimer = null, introShown = false;
+/* centra un elemento moviendo solo su contenedor: scrollIntoView también corre el teléfono y la página de afuera */
+function scrollInside(box, el) {
+  if (!el) return;
+  const b = box.getBoundingClientRect(), e = el.getBoundingClientRect();
+  box.scrollBy({ top: e.top - b.top - (b.height - e.height) / 2, behavior: 'instant' });
+}
 function afterRender(name) {
   view.querySelectorAll('[data-count]').forEach(el => {
     const to = +el.dataset.count, t0 = performance.now(), dur = 1100;
@@ -1031,7 +1035,7 @@ function afterRender(name) {
   clearInterval(pauseTimer);
   if (name === 'pause') startPause();
   if (name === 'home' && !pushShown) { pushShown = true; setTimeout(() => { const n = S.notes.find(x => x.id === 'n0' && !x.read); if (n && byId('huerta') && !$('#push').classList.contains('on')) showPush(n); }, 2600); }
-  if (name === 'perks' && current.param && !view.classList.contains('still')) document.getElementById('pk-' + current.param)?.scrollIntoView({ block: 'center' });
+  if (name === 'perks' && current.param && !view.classList.contains('still')) scrollInside(view, document.getElementById('pk-' + current.param));
 }
 
 /* carrusel de bienvenida: puntos, botón y animación de la diapositiva activa */
@@ -1057,6 +1061,7 @@ function renderPush() {
 function showPush(note) {
   const p = $('#push'); if (!p || !note) return;
   pushNote = note; renderPush();
+  p.classList.add('ready'); p.offsetWidth;   /* ya en su lugar, afuera de la pantalla: recién ahí entra */
   p.classList.add('on');
   clearTimeout(pushT); pushT = setTimeout(() => p.classList.remove('on'), 6500);
 }
@@ -1135,7 +1140,8 @@ function sealSheet(id) {
   openSheet(`
     <div class="mono" style="color:${TYPES[c.type].c};margin-bottom:8px">${TYPES[c.type].label} · ${c.dow} ${c.time}</div>
     <h2>${c.title}</h2>
-    <p class="sub">Escaneá el QR del organizador o mantené apretado el sello cuando estés en ${c.place.split(',')[0]}.</p>
+    <p class="sub">Cuando estés en ${c.place.split(',')[0]}, mostrá tu código, escaneá el QR o mantené apretado el sello.</p>
+    ${codeTag(c.id)}
     <div class="viewfinder"><div class="qr">${qr()}</div><i class="corner c1"></i><i class="corner c2"></i><i class="corner c3"></i><i class="corner c4"></i><i class="scan"></i></div>
     <div class="or mono">o</div>
     <div class="hold" id="hold" data-id="${c.id}">
@@ -1188,8 +1194,11 @@ function redeemSheet(id) {
   if (code && S.validated.includes(code)) return openSheet(`${head}
     <p class="sub"><b>Canje validado por el comercio.</b> Ya lo usaste. Podés volver a canjear en este local en 15 días.</p>
     <div style="height:14px"></div><button class="btn ghost" data-close>Listo</button>`);
+  if (code && !codeLive(id)) return openSheet(`${head}
+    <p class="sub"><b>El código venció.</b> Generá otro cuando estés en el local. No se descuentan más puntos.</p>
+    <div style="height:14px"></div><button class="btn" data-ra="newcode" data-rid="${id}">Generar otro código</button>`);
   if (code) return openSheet(`${head}
-    <p class="sub" data-waiting="${id}">Mostrale este código a quien te atiende. Vence en 10 minutos.</p>
+    <p class="sub" data-waiting="${id}">Mostrale este código a quien te atiende. Vence a las ${hhmm(codeEnds(id))}.</p>
     <div class="code4">${[...code].map(d => `<span>${d}</span>`).join('')}</div>
     <p class="mono fine" style="text-align:center">Próximo canje en este comercio: en 15 días</p>
     <div style="height:14px"></div><button class="btn ghost" data-close>Listo</button>`);
@@ -1212,68 +1221,13 @@ function syncRole() {
 const DOWS = { LUN: 'Lunes', MAR: 'Martes', 'MIÉ': 'Miércoles', JUE: 'Jueves', VIE: 'Viernes', 'SÁB': 'Sábado', DOM: 'Domingo' };
 const dowFor = dowOf;
 let actType = 'fore';
-function activitySheet(id) {
-  const c = id ? byId(id) : null;
-  const un = t => String(t ?? '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&');
-  const val = t => esc(un(t));
-  actType = c ? c.type : 'fore';
-  const types = Object.entries(TYPES).map(([k, v]) => `<button type="button" class="chip${k === actType ? ' on' : ''}" data-ptype="${k}">${ic(k)}${v.label}</button>`).join('');
-  const days = WEEK.filter(w => w.n >= TODAY).map(w => `<option value="${w.n}"${(c ? c.day : TODAY + 1) === w.n ? ' selected' : ''}>${dowFor(w.n)} ${dm(w.n)}</option>`).join('');
-  openSheet(`
-    <h2>${c ? 'Editar actividad' : 'Crear actividad'}</h2>
-    <p class="sub">${c ? 'Los cambios se ven al instante en Desafíos.' : 'Se publica para todos los estudiantes y se notifica con día, horario y lugar.'}</p>
-    <div class="form">
-      <label><span class="mono">Título *</span><input id="af-title" maxlength="80" placeholder="Ej: Compost en el comedor" value="${c ? val(c.title) : ''}"></label>
-      <div class="q"><div class="mono">Tipo</div><div class="chips">${types}</div></div>
-      <div class="two"><label><span class="mono">Día</span><select id="af-day">${days}</select></label><label><span class="mono">Hora</span><input id="af-time" type="time" value="${c ? c.time : '13:00'}"></label></div>
-      <label><span class="mono">Lugar *</span><input id="af-place" maxlength="90" placeholder="Ej: Patio del Dto. de Humanidades" value="${c ? val(c.place) : ''}"></label>
-      <div class="three"><label><span class="mono">Duración (min)</span><input id="af-mins" type="number" min="5" step="5" value="${c ? c.mins : 30}"></label><label><span class="mono">Cupo</span><input id="af-cap" type="number" min="1" value="${c ? c.cap : 20}"></label><label><span class="mono">Puntos</span><input id="af-pts" type="number" min="5" step="5" value="${c ? c.pts : 30}"></label></div>
-      <label><span class="mono">Descripción</span><textarea id="af-text" rows="3" placeholder="Qué se hace, para quién, qué se logra…">${c ? val(c.text) : ''}</textarea></label>
-      <label><span class="mono">Qué llevar · separado por comas</span><input id="af-bring" placeholder="Guantes, botella de agua" value="${c ? val(c.bring.join(', ')) : ''}"></label>
-      <label><span class="mono">Sponsor · comercio o empresa que apoya (opcional)</span><input id="af-sponsor" maxlength="60" placeholder="Ej: Vivero Las Talas" value="${c ? val(c.sponsor || '') : ''}"></label>
-      <label><span class="mono">Qué aporta el sponsor (opcional)</span><input id="af-sponsortxt" maxlength="110" placeholder="Ej: Dona los plantines y 15% de descuento" value="${c ? val(c.sponsorTxt || '') : ''}"></label>
-      <label><span class="mono">Dirección del comercio (opcional)</span><input id="af-sponsorwhere" maxlength="80" placeholder="Ej: Las Talas 1250, San Justo" value="${c ? val(c.sponsorWhere || '') : ''}"></label>
-      <label><span class="mono">Instagram del comercio (opcional)</span><input id="af-sponsorig" maxlength="40" placeholder="Ej: @viverolastalas" value="${c ? val(c.sponsorIg || '') : ''}"></label>
-    </div>
-    <div style="height:18px"></div>
-    <button class="btn" data-saveact="${c ? c.id : ''}">${c ? 'Guardar cambios' : 'Publicar y notificar'}</button>
-    ${c ? `<div style="height:10px"></div><button class="btn ghost danger" data-delact="${c.id}">Eliminar actividad</button>` : ''}`);
-}
-
-function saveActivity(id) {
-  const v = k => (document.getElementById(k)?.value || '').trim();
-  const title = v('af-title'), place = v('af-place');
-  const missing = [['af-title', title], ['af-place', place]].filter(([, x]) => !x);
-  document.querySelectorAll('#af-title,#af-place').forEach(el => el.classList.remove('err'));
-  if (missing.length) { missing.forEach(([k]) => document.getElementById(k).classList.add('err')); document.getElementById(missing[0][0]).focus(); return toast(`${ic('pin')} Completá título y lugar`); }
-  const prev = id ? byId(id) : null;
-  const day = +v('af-day') || TODAY + 1, mins = Math.max(5, +v('af-mins') || 30), cap = Math.max(1, +v('af-cap') || 20);
-  const a = {
-    ...(prev || {}),
-    id: prev ? prev.id : 'a' + Date.now().toString(36), created: true, type: actType,
-    day, dow: dowFor(day), time: v('af-time') || '13:00', mins, pts: Math.max(5, +v('af-pts') || 30), long: mins >= 90,
-    title: esc(title), place: esc(place), org: prev ? prev.org : esc(S.adminOrg), going: prev ? Math.min(prev.going, cap) : 0, cap,
-    text: esc(v('af-text')) || `Actividad organizada por ${esc(S.adminOrg)}. Llegás, te sumás y te vas con algo hecho.`,
-    bring: v('af-bring') ? v('af-bring').split(',').map(x => esc(x.trim())).filter(Boolean) : ['Ganas de participar'],
-    yieldN: prev ? prev.yieldN : String(cap), yieldT: prev ? prev.yieldT : 'lugares para estudiantes de toda la facu.',
-    sponsor: esc(v('af-sponsor')) || undefined, sponsorTxt: esc(v('af-sponsortxt')) || undefined,
-    sponsorWhere: esc(v('af-sponsorwhere')) || undefined, sponsorIg: esc(v('af-sponsorig')).replace(/^@/, '') || undefined,
-  };
-  if (prev) CH[CH.indexOf(prev)] = a; else { a.isNew = true; CH.push(a); }
-  const when = `${a.dow} ${a.time} · ${a.place}`;
-  if (!prev) notify('student', a.type, `Nueva actividad: ${a.title}`, when, ['detail', a.id]);
-  else if (isJoined(a.id) && !isDone(a.id) && (prev.day !== a.day || prev.time !== a.time || prev.place !== a.place)) notify('student', 'bell', `Cambió una actividad tuya: ${a.title}`, when, ['detail', a.id]);
-  S.created = S.created.filter(x => x.id !== a.id).concat(a);
-  save(); closeSheet(); refresh();
-  toast(prev ? `${ic('check')} Cambios guardados` : `${ic('bell')} Publicada · notificamos a los estudiantes`);
-}
-
 function deleteActivity(id) {
   const c = byId(id); if (!c) return;
   if (isJoined(id) && !isDone(id)) notify('student', 'bell', `Se canceló: ${c.title}`, 'Mirá las otras actividades de la semana.', ['list']);
   if (c.sponsor === SHOP) notify('shop', 'bell', 'Se canceló una actividad que apoyás', c.title, ['s_acts', null, 'mine']);
   CH.splice(CH.indexOf(c), 1);
   S.created = S.created.filter(x => x.id !== id); if (!S.deleted.includes(id)) S.deleted.push(id);
+  delete S.actCodes[id];
   S.joined = S.joined.filter(x => x !== id); S.done = S.done.filter(x => x !== id);
   save(); closeSheet();
   if (current.name === 'detail' && current.param === id) { trail.length = 0; return go(ROLE_HOME[S.role || 'student']); }
@@ -1413,14 +1367,14 @@ document.addEventListener('click', e => {
   if (d.join) {
     const c = byId(d.join); if (!c || isJoined(c.id)) return refresh();
     if (goingOf(c) >= c.cap) { toast(`${ic('bell')} Ya no quedan lugares`); return refresh(); }
-    S.joined.push(c.id);
+    S.joined.push(c.id); S.actCodes[c.id] = newCode();
     notify('admin', 'people', 'Nuevo inscripto', `${c.title} · ${goingOf(c)} de ${c.cap} lugares`, ['detail', c.id]);
     if (c.sponsor === SHOP) notify('shop', 'people', 'Se sumó alguien a una actividad que apoyás', `${c.title} · ${goingOf(c)} de ${c.cap} lugares`, ['detail', c.id]);
     save(); toast(`${ic('bell')} Anotado · te avisamos 1 h antes`); return refresh(); }
   if (d.seal) return sealSheet(d.seal);
   if (d.cal) return toast(`${ic('bell')} Agregado a tu calendario · te avisamos 1 h antes`);
   if (d.unjoin) {
-    const c = byId(d.unjoin); S.joined = S.joined.filter(x => x !== d.unjoin);
+    const c = byId(d.unjoin); S.joined = S.joined.filter(x => x !== d.unjoin); delete S.actCodes[d.unjoin];
     if (c) notify('admin', 'people', 'Se liberó un lugar', `${c.title} · ${goingOf(c)} de ${c.cap} lugares`, ['detail', c.id]);
     save(); toast(`${ic('check')} Liberaste tu lugar para otra persona`); return refresh(); }
 
@@ -1448,7 +1402,7 @@ document.addEventListener('click', e => {
   if (d.perk) return redeemSheet(d.perk);
   if (d.redeem) {
     const p = PERKS.find(x => x.id === d.redeem); if (S.points < p.cost) return;
-    S.points -= p.cost; S.perks.push(p.id); S.codes[p.id] = String(1000 + Math.floor(Math.random() * 9000));
+    S.points -= p.cost; S.perks.push(p.id); issueCode(p.id);
     notify('admin', 'gift', 'Beneficio canjeado', `${p.n} · ${p.what}`, ['a_shops']);
     if (p.n === SHOP) notify('shop', 'gift', 'Hay un canje para validar', `${p.what} · pedile el código al estudiante`, ['s_redeem']);
     save();
@@ -1510,11 +1464,11 @@ view.addEventListener('scroll', () => $('#screen').classList.toggle('scrolled', 
 })();
 $('#sheet').addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
 document.addEventListener('input', e => {
-  if (e.target.id === 'pf-name') { S.name = clean(e.target.value); save(); return; }
+  if (e.target.id === 'pf-name') { S.name = clean(e.target.value) || 'Lu'; save(); return; }
   if (e.target.id === 'q') {
     S.q = e.target.value; const pos = e.target.selectionStart;
     go('list', null, { still: true });
-    const q = document.getElementById('q'); q.focus(); q.setSelectionRange(pos, pos);
+    const q = document.getElementById('q'); q.focus({ preventScroll: true }); q.setSelectionRange(pos, pos);
     return;
   }
 });

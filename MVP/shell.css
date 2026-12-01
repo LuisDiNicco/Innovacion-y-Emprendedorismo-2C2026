@@ -153,3 +153,18 @@
 .dm-back:hover:not(:disabled){color:var(--unlam-d);background:var(--paper-2)}
 .dm-back:disabled{opacity:.4;cursor:default}
 .ph-side .dm-back{align-self:flex-start;margin-top:10px}
+
+/* ---------- la PC expandida: el marco de la webapp ocupa toda la ventana ----------
+   No se mueve ni se recarga: se anulan las escalas de sus contenedores y queda fijo. */
+.pc-expanded,.pc-expanded body{overflow:hidden}
+.pc-expanded .site-header{visibility:hidden}
+.pc-expanded .demo{overflow:visible;z-index:200}
+.pc-expanded .scene{z-index:200}
+.pc-expanded :is(.dm-bar,.ph-side,.dev-ph,.dev-pc .dev-cap,.mon-neck,.mon-base){visibility:hidden}
+.pc-expanded .scene .dev-in>.monitor{transform:none;zoom:1;z-index:300}
+.pc-expanded .mon-bezel{z-index:300}
+.pc-expanded .mon-screen{position:fixed;inset:0;z-index:300;width:100vw;height:100vh;height:100dvh;border-radius:0}
+.pc-expanded .mon-screen::after{display:none}
+/* --fz agranda todo por igual (como una lupa): el diseño es el mismo, solo se lee más grande */
+.pc-expanded .scene .mon-screen iframe{width:var(--fw);height:var(--fh);transform:scale(var(--fz));zoom:1}
+.pc-expanded .scene.crisp .mon-screen iframe{transform:none;zoom:var(--fz)}

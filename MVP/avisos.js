@@ -46,7 +46,7 @@ function paintBadges() {
   const todo = {
     a_acts: S.proposals.filter(p => p.status === 'pending').length,
     a_shops: S.suggested.length + Object.keys(SPONSORS).filter(n => S.shopStatus[n] === 'pending').length,
-    s_redeem: typeof pendingCode === 'function' && pendingCode() ? 1 : 0,
+    s_redeem: S.role === 'shop' ? waiting().length : 0,
   };
   appTabs().forEach(b => { const n = todo[b.dataset.tab]; if (n) b.dataset.n = n; else delete b.dataset.n; });
   document.querySelectorAll('.pc-bell').forEach(b => { const n = unread(myRole()); if (n) b.dataset.n = n; else delete b.dataset.n; });
@@ -67,16 +67,20 @@ function applyShops() {
   Object.keys(SPONSORS).forEach(n => { if (!SP0.includes(n)) delete SPONSORS[n]; });
   PERKS.length = PK0;
   (S.newShops || []).forEach(s => {
-    SPONSORS[s.n] = { cat: 'Comercio del barrio', ic: 'shop', c: 'var(--clay)', where: s.where || 'Cerca del campus' };
-    PERKS.push({ id: s.id, n: s.n, cat: 'Comercio del barrio', ic: 'shop', c: 'var(--clay)', where: s.where || 'Cerca del campus', what: s.what, cost: s.cost, isNew: true });
+    const cat = s.cat || 'Comercio del barrio', where = s.where || 'Cerca del campus';   /* los guardados con una versión anterior no tienen rubro */
+    SPONSORS[s.n] = { cat, ic: 'shop', c: 'var(--clay)', where, hrs: s.hrs, ig: s.ig };
+    PERKS.push({ id: s.id, n: s.n, cat, ic: 'shop', c: 'var(--clay)', where, what: s.what, cost: s.cost, isNew: true });
   });
 }
 applyShops();
 function addShopSheet(id) {
   const g = S.suggested.find(x => x.id === id); if (!g) return;
   openSheet(`<h2>Sumar a ${g.name}</h2>
-    <p class="sub">Cargá el beneficio acordado con el comercio. Al guardar, aparece en Beneficios para los estudiantes.</p>
-    <div class="form"><label><span class="mono">Qué entrega *</span><input id="ns-what" maxlength="60" placeholder="Ej: 10% en tu compra"></label>
+    <p class="sub">Cargá los datos que van a ver los estudiantes en Beneficios.</p>
+    <div class="form"><label><span class="mono">Rubro *</span><input id="ns-cat" maxlength="30" placeholder="Ej: Kiosco"></label>
+    <label><span class="mono">Dirección *</span><input id="ns-where" maxlength="80" value="${esc(unesc(g.where))}" placeholder="Ej: Rosas 3050, San Justo"></label>
+    <div class="two"><label><span class="mono">Horario *</span><input id="ns-hrs" maxlength="50" placeholder="Ej: Lun a Vie · 8 a 20 hs"></label><label><span class="mono">Instagram</span><input id="ns-ig" maxlength="31" placeholder="@comercio"></label></div>
+    <label><span class="mono">Qué entrega *</span><input id="ns-what" maxlength="60" placeholder="Ej: 10% en tu compra"></label>
     <label><span class="mono">Puntos que cuesta</span><input id="ns-cost" type="number" min="20" step="10" value="80"></label></div>
     <div style="height:18px"></div><button class="btn" data-ra="addshop" data-rid="${g.id}">Publicar en Beneficios</button>`);
 }
